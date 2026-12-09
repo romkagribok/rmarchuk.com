@@ -1,0 +1,7 @@
+flow: fire
+version: 0.1.74
+installed_at: '2026-12-09T00:49:23.011Z'
+tools:
+  - claude
+  - cursor
+  - codex
