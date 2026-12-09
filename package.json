@@ -1,0 +1,8 @@
+{
+  "name": "rmarchuk.com",
+  "private": true,
+  "description": "Personal website of Roman Marchuk",
+  "devDependencies": {
+    "yaml": "2.6.1"
+  }
+}
