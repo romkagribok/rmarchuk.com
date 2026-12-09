@@ -1,0 +1,69 @@
+project:
+  name: rmarchuk.com
+  description: "Personal site of Roman Marchuk: hub of projects and history, a
+    screen-share introduction, and a professional log. Self-hosted on the
+    owner's home server."
+  created: 2026-12-09T00:50:55Z
+  fire_version: 0.1.8
+workspace:
+  type: greenfield
+  structure: monolith
+  autonomy_bias: balanced
+  run_scope_preference: single
+  run_scope_history: []
+intents:
+  - id: hello-skeleton
+    title: Hello at https://rmarchuk.com from the home server
+    status: in_progress
+    work_items:
+      - id: cloudflare-door
+        title: Cloudflare door on the home server (Caddy :82 + cloudflared)
+        status: completed
+        complexity: medium
+        mode: confirm
+        run_id: run-hello-skeleton-001
+        completed_at: 2026-12-09T01:03:53.592Z
+      - id: hello-site
+        title: Static hello site container and its Caddy file
+        status: completed
+        complexity: low
+        mode: confirm
+        run_id: run-hello-skeleton-002
+        completed_at: 2026-12-09T01:04:53.605Z
+      - id: deploy-and-verify
+        title: Deploy, route rmarchuk.com DNS to the tunnel, verify from outside
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - cloudflare-door
+          - hello-site
+        run_id: run-hello-skeleton-003
+        completed_at: 2026-12-09T01:06:19.010Z
+runs:
+  active: []
+  completed:
+    - id: run-hello-skeleton-001
+      scope: single
+      work_items:
+        - id: cloudflare-door
+          intent: hello-skeleton
+          mode: confirm
+      started: 2026-12-09T00:51:43.195Z
+      completed: 2026-12-09T01:03:53.592Z
+    - id: run-hello-skeleton-002
+      scope: single
+      work_items:
+        - id: hello-site
+          intent: hello-skeleton
+          mode: confirm
+      started: 2026-12-09T01:04:12.318Z
+      completed: 2026-12-09T01:04:53.605Z
+    - id: run-hello-skeleton-003
+      scope: single
+      work_items:
+        - id: deploy-and-verify
+          intent: hello-skeleton
+          mode: confirm
+      started: 2026-12-09T01:04:53.653Z
+      completed: 2026-12-09T01:06:19.010Z

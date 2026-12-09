@@ -1,0 +1,10 @@
+# /opt/srv/rmarchuk-site/compose.yml on the home server (github.com/romkagribok/home-server).
+services:
+  rmarchuk-site:
+    image: rmarchuk-site:latest
+    container_name: rmarchuk-site
+    restart: unless-stopped
+    networks: [edge]
+networks:
+  edge:
+    external: true

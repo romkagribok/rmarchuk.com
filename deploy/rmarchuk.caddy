@@ -1,0 +1,5 @@
+# /opt/srv/caddy/cloudflare/rmarchuk.caddy on the home server: the Cloudflare door's route for this site.
+@rmarchuk host rmarchuk.com
+handle @rmarchuk {
+	reverse_proxy rmarchuk-site:80
+}
