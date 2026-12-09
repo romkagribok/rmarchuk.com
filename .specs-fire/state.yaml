@@ -14,7 +14,7 @@ workspace:
 intents:
   - id: hello-skeleton
     title: Hello at https://rmarchuk.com from the home server
-    status: in_progress
+    status: completed
     work_items:
       - id: cloudflare-door
         title: Cloudflare door on the home server (Caddy :82 + cloudflared)
