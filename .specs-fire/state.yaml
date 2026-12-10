@@ -40,6 +40,17 @@ intents:
           - hello-site
         run_id: run-hello-skeleton-003
         completed_at: 2026-12-09T01:06:19.010Z
+  - id: www-redirect
+    title: Redirect www.rmarchuk.com to rmarchuk.com
+    status: completed
+    work_items:
+      - id: www-route
+        title: www DNS route and Caddy redirect block
+        status: completed
+        complexity: low
+        mode: confirm
+        run_id: run-www-redirect-001
+        completed_at: 2026-12-10T01:42:24.707Z
 runs:
   active: []
   completed:
@@ -67,3 +78,11 @@ runs:
           mode: confirm
       started: 2026-12-09T01:04:53.653Z
       completed: 2026-12-09T01:06:19.010Z
+    - id: run-www-redirect-001
+      scope: single
+      work_items:
+        - id: www-route
+          intent: www-redirect
+          mode: confirm
+      started: 2026-12-10T01:41:36.995Z
+      completed: 2026-12-10T01:42:24.707Z
