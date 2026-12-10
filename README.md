@@ -30,6 +30,7 @@ scp deploy/rmarchuk.caddy homeserver:/opt/srv/caddy/cloudflare/rmarchuk.caddy
 ssh homeserver 'docker compose -f /opt/srv/rmarchuk-site/compose.yml up -d && docker compose -f /opt/srv/caddy/compose.yml restart'
 ```
 
-First time only, point the domain at the tunnel: `ssh homeserver 'cloudflared tunnel route dns homeserver rmarchuk.com'`.
+First time only, point the domain and `www` (which Caddy redirects to `rmarchuk.com`) at the tunnel:
+`ssh homeserver 'cloudflared tunnel route dns homeserver rmarchuk.com && cloudflared tunnel route dns homeserver www.rmarchuk.com'`.
 
 Development is tracked with the [FIRE flow](https://github.com/fabriqaai/specs.md) in `.specs-fire/`. Run `npm ci` once per clone: FIRE's scripts need the `yaml` package.

@@ -3,3 +3,9 @@
 handle @rmarchuk {
 	reverse_proxy rmarchuk-site:80
 }
+
+# www is not a second address: send it to the one canonical host, keeping path and query.
+@rmarchuk_www host www.rmarchuk.com
+handle @rmarchuk_www {
+	redir https://rmarchuk.com{uri} permanent
+}
