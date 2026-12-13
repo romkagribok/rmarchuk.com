@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 550" fill="none">
+  <defs>
+    <path id="blade" d="M0 0Q14-3 25-20Q17-18 12-14L15-19Q3-11 0 0" fill="currentColor"/>
+    <g id="frond">
+      <path d="M0 0Q37-124 169-159" stroke="currentColor" stroke-width="2.1"/>
+      <use href="#blade" transform="translate(16 -40) rotate(-61) scale(1.4)"/>
+      <use href="#blade" transform="translate(16 -40) rotate(52) scale(1.72)"/>
+      <use href="#blade" transform="translate(26 -56) rotate(-57) scale(1.63)"/>
+      <use href="#blade" transform="translate(27 -57) rotate(58) scale(1.94)"/>
+      <use href="#blade" transform="translate(37 -70) rotate(-56) scale(1.78)"/>
+      <use href="#blade" transform="translate(38 -71) rotate(54) scale(1.72)"/>
+      <use href="#blade" transform="translate(50 -84) rotate(-55) scale(1.68)"/>
+      <use href="#blade" transform="translate(52 -86) rotate(55) scale(1.72)"/>
+      <use href="#blade" transform="translate(65 -98) rotate(-45) scale(1.6)"/>
+      <use href="#blade" transform="translate(66 -99) rotate(57) scale(1.63)"/>
+      <use href="#blade" transform="translate(81 -110) rotate(-38) scale(1.45)"/>
+      <use href="#blade" transform="translate(81 -110) rotate(58) scale(1.4)"/>
+      <use href="#blade" transform="translate(96 -121) rotate(-32) scale(1.26)"/>
+      <use href="#blade" transform="translate(96 -121) rotate(53) scale(1.3)"/>
+      <use href="#blade" transform="translate(112 -130) rotate(-29) scale(1.2)"/>
+      <use href="#blade" transform="translate(112 -130) rotate(53) scale(1.16)"/>
+      <use href="#blade" transform="translate(127 -138) rotate(-29)"/>
+      <use href="#blade" transform="translate(127 -138) rotate(58)"/>
+      <use href="#blade" transform="translate(142 -145) rotate(-22) scale(.7)"/>
+      <use href="#blade" transform="translate(142 -145) rotate(48) scale(.73)"/>
+      <use href="#blade" transform="translate(151 -150) rotate(15)"/>
+    </g>
+    <g id="cap">
+      <path fill="#d0b98a" d="M-3 2Q-3 25-10 34L6 34Q11 21 2 1Z"/>
+      <path fill="#f2cc8a" d="M-26 0Q-5-9 27 1Q-1 14-26 0"/>
+      <path fill="#b05d37" d="M-27 1Q-16-5-7-20Q-1-28 6-20Q13-11 27 1Q0-3-27 1"/>
+      <path stroke="#edc685" stroke-width="2" d="m-10-9 3-1m7-7 3 2m5 6 2 2"/>
+    </g>
+    <radialGradient id="spark">
+      <stop stop-color="#ffdf7d"/><stop offset=".14" stop-color="#ffdd7e" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#ffbf42" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g color="#34513b">
+    <use href="#frond" transform="translate(-40 361) rotate(-23) scale(1.23)"/>
+    <use href="#frond" transform="translate(-14 445) rotate(9) scale(1.32)"/>
+    <use href="#frond" transform="translate(15 500) rotate(37) scale(1.44)"/>
+  </g>
+  <g color="#496341">
+    <use href="#frond" transform="translate(-36 457) rotate(-17) scale(1.18)"/>
+    <use href="#frond" transform="translate(36 507) rotate(17) scale(.92)"/>
+  </g>
+  <use href="#cap" transform="translate(222 449) rotate(12)"/>
+  <use href="#cap" transform="translate(181 458) rotate(-11) scale(.72)"/>
+  <use href="#cap" transform="translate(245 470) rotate(15) scale(.48)"/>
+  <path d="M0 401Q81 480 170 472T359 526L420 550H0Z" fill="#0d221c"/>
+  <g color="#0d221c">
+    <use href="#frond" transform="translate(18 495) rotate(-22) scale(.86)"/>
+    <use href="#frond" transform="translate(244 508) rotate(14) scale(.52)"/>
+    <use href="#frond" transform="translate(150 511) rotate(-41) scale(.39)"/>
+  </g>
+  <g fill="url(#spark)">
+    <circle cx="130" cy="183" r="22"/><circle cx="281" cy="334" r="14"/><circle cx="90" cy="370" r="13"/>
+    <circle cx="249" cy="94" r="12"/><circle cx="315" cy="311" r="8"/>
+  </g>
+</svg>

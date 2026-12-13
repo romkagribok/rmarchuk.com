@@ -36,5 +36,22 @@ export default function Oak() {
       dispose?.()
     }
   }, [])
-  return <canvas className="oak" aria-hidden="true" ref={canvas} />
+  return (
+    <>
+      <canvas className="oak" aria-hidden="true" ref={canvas} />
+      <div
+        className="turn"
+        role="slider"
+        tabIndex={0}
+        aria-label="Turn the oak"
+        aria-valuemin={0}
+        aria-valuemax={359}
+        aria-valuenow={0}
+        aria-valuetext="0 degrees"
+      />
+      <button className="reset-view" hidden>
+        Reset view
+      </button>
+    </>
+  )
 }

@@ -10,7 +10,7 @@ body:has(.grove) header {
 }
 .clearing::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(transparent 85%, #10251d70);
+  background: linear-gradient(transparent 80%, #142e255e 89%, #142e25 100%);
   z-index: -1;
 }
 .oak {
@@ -74,16 +74,42 @@ body:has(.grove) header {
   .plantings span { max-width: 36vw; font-size: .75rem; }
   .to-list { right: 50%; transform: translateX(50%); bottom: 1.6%; font-size: .9rem; }
 }
+/* The last band of grass and the top of the index share a shadow. */
+.grove { background: #142e25; }
 #projects-index {
-  margin: 0; width: 100%; max-width: none; min-height: 65svh;
-  padding: 4rem max(7%, (100% - 39rem) / 2) 8rem;
-  background: var(--paper);
+  --rule: #cbca913f;
+  --ochre: #ead393;
+  --ink: #fff7da;
+  margin: 0; width: 100%; max-width: none; min-height: 67svh;
+  padding: clamp(3rem, 8svh, 7rem) max(10%, (100% - 38rem) / 2) clamp(7rem, 15svh, 12rem);
+  isolation: isolate; overflow: hidden; color: #eee7cd;
+  background: linear-gradient(#142e25, #0d221c 94%);
 }
-#projects-index h3 { margin: 0; font-size: 1.5rem; }
-#projects-index .index { margin: 1.8rem 0; }
-#projects-index .index a { padding: 1.35rem 0; }
-#projects-index .index p { font-size: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#projects-index .index a:hover h3 { text-decoration: underline; }
+#projects-index::before, #projects-index::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  width: min(30vw, 28rem); aspect-ratio: 420/550;
+  background: url('/forest-floor.svg') bottom / contain no-repeat;
+  bottom: 0; left: 0;
+}
+#projects-index::after {
+  left: auto; right: -3%; width: min(24vw, 22rem);
+  transform: scaleX(-1); opacity: .62;
+}
+#projects-index h2 { font-size: clamp(2rem, 3.5vw, 3rem); font-style: italic; }
+#projects-index h3 { margin: 0; font-size: clamp(1.35rem, 2.2vw, 1.63rem); }
+#projects-index .index { margin: 2.6rem 0; }
+#projects-index .index a { padding: 1.75rem 0; }
+#projects-index .index p {
+  color: #bfccb9; max-width: 54ch; margin: .85rem 2rem 0 0;
+  font-size: 1.04rem; line-height: 1.65;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+#projects-index .index a:hover h3 { color: var(--ochre); }
+@media (max-width: 930px) {
+  #projects-index { padding: 3rem 8% 12rem; }
+  #projects-index::before { width: 13rem; left: -1rem; }
+  #projects-index::after { width: 10rem; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .clearing { animation: enter-clearing .8s ease-out; }
@@ -100,4 +126,24 @@ body:has(.grove) header {
 .walk:not(:has(.oak[data-ready])) { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .walk { height: auto; }
+}
+
+.turn, .reset-view { display: none; }
+.oak[data-ready] ~ .turn {
+  display: block; position: absolute; inset: 0; cursor: grab;
+  touch-action: pan-y pinch-zoom; user-select: none;
+}
+.turn:active { cursor: grabbing; }
+.turn:focus-visible { outline-offset: -6px; }
+.oak[data-ready] ~ .reset-view:not([hidden]) {
+  display: block; position: absolute; left: 6%; bottom: 2.8%;
+  min-height: 44px; padding: .5rem; cursor: pointer;
+  background: none; border: 0; color: #fff7dc; font: .92rem var(--sans);
+  text-decoration: underline; text-underline-offset: .28em;
+  text-shadow: 0 1px 3px #0a1f16;
+}
+.plantings a[data-covered]:not(:focus-visible) { opacity: 0; pointer-events: none; }
+@media (max-aspect-ratio: 23/25) {
+  .oak[data-ready] ~ .reset-view:not([hidden]) { left: 4%; bottom: 1.6%; min-height: 0; }
+  .reset-view:not([hidden]) ~ .to-list { right: 4%; transform: none; }
 }

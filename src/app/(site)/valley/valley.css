@@ -67,10 +67,95 @@
   .valley .veil { transition: none; }
 }
 
-.valley:not(.inside) {
+.valley:not(.inside, .dormant) {
   position: absolute;
   height: var(--hero);
   overflow: visible;
   overflow-x: clip;
 }
-.valley:not(.inside) .scene { height: auto; }
+.valley:not(.inside, .dormant) .scene { height: auto; }
+
+.valley.dormant, .threshold { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .valley[data-journey] {
+    --direction: normal;
+    --crossing: 1450ms linear both var(--direction);
+    display: block;
+    position: fixed;
+    height: 100svh;
+    overflow: hidden;
+    z-index: 5;
+  }
+  .valley[data-journey="out"] { --direction: reverse; background: #142e24; }
+  body:has([data-journey="in"]) .walk { background: #142e24; }
+  body:has([data-journey="in"]) header { animation: return-type 1450ms both; }
+  .valley[data-journey="out"]::before, body:has([data-journey="in"]) .clearing {
+    mask-image: radial-gradient(ellipse closest-side, black 45%, transparent 100%);
+    mask-position: center;
+    mask-repeat: no-repeat;
+  }
+  .valley[data-journey] .art {
+    height: var(--hero);
+    background: var(--paper);
+    transform-origin: 16.5% 79%;
+    will-change: transform;
+    animation: through-valley var(--crossing);
+  }
+  .valley[data-journey] .grain { display: none; }
+  .valley[data-journey] .meadow { pointer-events: none; }
+  .valley[data-journey] .threshold {
+    display: block;
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 54%, #adc7a429, #153929df 52%, #0f251f 86%);
+    animation: shade var(--crossing);
+  }
+  .threshold::before, .threshold::after {
+    content: ''; position: absolute; inset: 0;
+    background: url('/fir-boughs.svg') center / 100% 100% no-repeat;
+    animation: part-boughs var(--crossing);
+  }
+  .threshold::after {
+    transform-origin: 48% 60%;
+    animation-name: near-boughs;
+  }
+  .valley[data-journey="out"]::before {
+    content: ''; position: absolute; inset: 0;
+    background: #284332 url('/project-oak.webp') center / 100% 100% no-repeat;
+    animation: enter-wood var(--crossing);
+  }
+  body:has([data-journey="in"]) .clearing { animation: enter-wood 1450ms linear both; }
+  body:has([data-journey="out"]) :is(.home,header) { animation: return-type 1450ms both; }
+}
+@media (max-aspect-ratio: 23/25) {
+  .valley[data-journey] .art { transform-origin: 18% 85%; }
+  .valley[data-journey="out"]::before { background-image: url('/project-oak-mobile.webp'); }
+}
+@keyframes through-valley {
+  0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.55,0,.83,.52); }
+  43% { transform: translate(32%, -29%) scale(3.5); opacity: 1; }
+  62%, 100% { transform: translate(34%, -30%) scale(8); opacity: 0; }
+}
+@keyframes shade {
+  0%, 24%, 100% { opacity: 0; }
+  49%, 63% { opacity: 1; }
+}
+@keyframes part-boughs {
+  0%, 32% { opacity: 0; transform: scale(1); }
+  49% { opacity: .79; transform: scale(1.04); }
+  100% { opacity: 0; transform: scale(3.8); }
+}
+@keyframes near-boughs {
+  0%, 37% { opacity: 0; transform: scaleX(-1); }
+  54% { opacity: 1; transform: scale(-1.45,1.45); }
+  94%, 100% { opacity: 0; transform: scale(-5,5); }
+}
+@keyframes enter-wood {
+  0%, 44% { transform: scale(.76); opacity: 0; mask-size: 86% 86%; }
+  59% { opacity: 1; mask-size: 100% 100%; animation-timing-function: ease-out; }
+  78% { transform: scale(1); mask-size: 100% 100%; }
+  100% { transform: none; opacity: 1; mask-size: 325% 325%; }
+}
+@keyframes return-type {
+  0%, 65% { opacity: 0; }
+  100% { opacity: 1; }
+}

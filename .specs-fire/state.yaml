@@ -116,6 +116,15 @@ intents:
           - project-tree
         run_id: run-portfolio-plan-004
         completed_at: 2026-12-13T21:43:35.356Z
+      - id: forest-journey
+        title: Travel between the valley and the project clearing
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - woodland-lanterns
+        run_id: run-portfolio-plan-005
+        completed_at: 2026-12-13T22:09:20.820Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -199,3 +208,11 @@ runs:
           mode: confirm
       started: 2026-12-13T21:35:59.161Z
       completed: 2026-12-13T21:43:35.356Z
+    - id: run-portfolio-plan-005
+      scope: single
+      work_items:
+        - id: forest-journey
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T22:00:00.493Z
+      completed: 2026-12-13T22:09:20.820Z

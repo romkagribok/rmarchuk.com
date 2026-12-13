@@ -13,6 +13,7 @@ import {
 } from 'three'
 import { makeOak } from './geometry'
 import { makePendant } from './pendant'
+import { turnOak } from './turn'
 import { woodland } from './woodland'
 
 export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
@@ -24,9 +25,10 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
   const lanterns = Array.from(links, (link, i) => {
     const pendant = makePendant([1.63, 1.74, 2.47][i])
     oak.add(pendant.pivot)
-    return { ...pendant, link }
+    const caption = link.querySelector('strong')!
+    return { ...pendant, link, caption, screen: new Vector3(), behind: false, half: 0, tall: 0 }
   })
-  const screen = new Vector3()
+  const byDepth = [...lanterns]
   let forest: ReturnType<typeof woodland> | undefined
   scene.add(oak)
 
@@ -64,14 +66,42 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     last = 0,
     compact = false
 
+  const turn = turnOak(canvas.parentElement!, wake, signal)
+
   // A project's hit area covers its glass and its caption. Both follow
   // the same world position even when the camera and the cord are moving.
   function alignLinks() {
     const pixelsPerUnit = (canvas.clientHeight * camera.zoom) / (camera.top - camera.bottom)
-    for (const { light, link } of lanterns) {
-      light.getWorldPosition(screen).project(camera)
-      link.style.left = (screen.x + 1) * 50 + '%'
-      link.style.top = (1 - screen.y) * 50 + '%'
+    const width = canvas.clientWidth
+    const height = canvas.clientHeight
+    for (const lamp of lanterns) {
+      const { light, screen, caption } = lamp
+      lamp.half = caption.offsetWidth / 2
+      lamp.tall = caption.offsetHeight
+      light.getWorldPosition(screen)
+      const depth = screen.dot(camera.position) - screen.y * camera.position.y
+      screen.project(camera)
+      screen.x = ((screen.x + 1) * width) / 2
+      screen.y = ((1 - screen.y) * height) / 2
+      // When a lantern passes behind the trunk, its caption should too.
+      lamp.behind = depth < 0 && Math.abs(screen.x - width / 2) < 0.74 * pixelsPerUnit
+    }
+    byDepth.sort((a, b) => a.screen.z - b.screen.z)
+    const visible: typeof lanterns = []
+    for (const lamp of byDepth) {
+      const { screen, link, behind } = lamp
+      // Hide a caption only when its badge would actually overlap a nearer one.
+      const covered =
+        behind ||
+        visible.some(
+          (near) =>
+            Math.abs(screen.x - near.screen.x) < lamp.half + near.half + 6 &&
+            Math.abs(screen.y - near.screen.y) < Math.max(lamp.tall, near.tall) + 4,
+        )
+      link.toggleAttribute('data-covered', covered)
+      if (!covered) visible.push(lamp)
+      link.style.left = (screen.x / width) * 100 + '%'
+      link.style.top = (screen.y / height) * 100 + '%'
       link.style.setProperty('--lamp-size', pixelsPerUnit + 'px')
     }
   }
@@ -90,6 +120,7 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     camera.lookAt(0, focus, 0)
     camera.zoom = 1 + progress * (compact ? 0.055 : 0.115)
     camera.updateProjectionMatrix()
+    oak.rotation.y = turn.advance(ease)
     fireflies.rotation.y = progress * 0.52 + x * 0.08
     fireflies.position.y = progress * 0.19 + y * 0.1
     if (forest) forest.offset.x = 0.031 + angle * 0.06
@@ -105,7 +136,7 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     // Request frames only during interaction or while the camera settles.
     if (
       !motion.matches &&
-      Math.abs(scroll - progress) + Math.abs(horizontal - x) + Math.abs(vertical - y) > 0.001
+      (turn.moving || Math.abs(scroll - progress) + Math.abs(horizontal - x) + Math.abs(vertical - y) > 0.001)
     )
       wake()
   }
@@ -141,7 +172,15 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     track()
   }
   for (const { link } of lanterns) {
-    for (const event of ['focus', 'blur', 'pointerenter', 'pointerleave'])
+    link.addEventListener(
+      'focus',
+      () => {
+        if (link.matches(':focus-visible') && link.hasAttribute('data-covered')) turn.restore()
+        wake()
+      },
+      { signal },
+    )
+    for (const event of ['blur', 'pointerenter', 'pointerleave'])
       link.addEventListener(event, wake, { signal })
   }
   window.addEventListener(
@@ -169,6 +208,7 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     events.abort()
     // Context loss restores the still and its matching CSS link positions.
     for (const { link } of lanterns) {
+      link.removeAttribute('data-covered')
       for (const key of ['left', 'top', '--lamp-size']) link.style.removeProperty(key)
     }
     observer.disconnect()

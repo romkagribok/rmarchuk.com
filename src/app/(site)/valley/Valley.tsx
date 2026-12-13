@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { mountValley } from './motion'
 import './valley.css'
 
@@ -11,14 +11,46 @@ export default function Valley() {
   const home = path === '/'
   const grove = path === '/projects'
 
-  useEffect(() => {
-    if (frame.current) return mountValley(frame.current, home)
-  }, [home, grove])
+  const previous = useRef(path)
+  useLayoutEffect(() => {
+    const element = frame.current!
+    const from = previous.current
+    previous.current = path
+    const entering = grove && from === '/'
+    const leaving = home && (from === '/projects' || from.startsWith('/projects/'))
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    // The shared layout survives Link navigation and history traversal.
+    // Keep the outgoing engraving intact until we pass through its trees.
+    const unmount = grove ? undefined : mountValley(element, home)
+    const scene = element.querySelector<SVGSVGElement>('.scene')!
+    function finish() {
+      element.removeAttribute('data-journey')
+      if (grove) {
+        scene.replaceChildren()
+        delete scene.dataset.size
+      }
+    }
+    if ((!entering && !leaving) || reduce.matches) {
+      finish()
+      return unmount
+    }
 
-  if (grove) return null
+    element.dataset.journey = entering ? 'in' : 'out'
+    const animation = element.querySelector('.art')!.getAnimations()[0]
+    animation?.addEventListener('finish', finish)
+    reduce.addEventListener('change', finish)
+    const fallback = window.setTimeout(finish, 1700)
+    return () => {
+      animation?.removeEventListener('finish', finish)
+      reduce.removeEventListener('change', finish)
+      window.clearTimeout(fallback)
+      element.removeAttribute('data-journey')
+      unmount?.()
+    }
+  }, [path, home, grove])
 
   return (
-    <div className={home ? 'valley' : 'valley inside'} ref={frame}>
+    <div className={grove ? 'valley dormant' : home ? 'valley' : 'valley inside'} ref={frame}>
       <div className="art" aria-hidden="true">
         <svg className="scene" preserveAspectRatio="none" />
         <div className="clouds" />
@@ -32,6 +64,7 @@ export default function Valley() {
           <rect width="100%" height="100%" filter="url(#paper)" />
         </svg>
       </div>
+      <div className="threshold" aria-hidden="true" />
       {home && <button className="meadow" aria-label="Stir the mist and send birds across the valley" />}
     </div>
   )
