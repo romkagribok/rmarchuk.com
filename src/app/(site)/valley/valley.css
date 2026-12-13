@@ -18,11 +18,6 @@
 
 .valley .art .scene { left: -1.5%; width: 103%; height: 101.5%; opacity: .89; }
 .valley .grain { mix-blend-mode: multiply; opacity: .116; }
-.valley .light {
-  background: radial-gradient(ellipse 26% 25% at var(--x,50%) var(--y,76%), #ffe6a386, transparent);
-  mix-blend-mode: multiply;
-  opacity: var(--lum, .58);
-}
 .valley .clouds {
   background: radial-gradient(ellipse 54% 12% at 52% 69%, #fff9e9e0, transparent),
               radial-gradient(ellipse 33% 8% at 25% 61%, #fcf7ebde, transparent);
@@ -43,7 +38,7 @@
   background: linear-gradient(var(--paper) 55%, #fcf7ebf0 74%, #fcf7eb80 100%);
 }
 .valley.inside .scene { opacity: .6; }
-.valley.inside :is(.light, .clouds, .flock) { display: none; }
+.valley.inside :is(.clouds, .flock) { display: none; }
 
 .meadow {
   position: absolute;
@@ -61,7 +56,7 @@
 .meadow:focus-visible { outline-offset: -5px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .valley :is(.light, .flock, .meadow) { display: none; }
+  .valley :is(.flock, .meadow) { display: none; }
   .valley .clouds { mask-image: none; }
   .valley .fog { animation: none; }
   .valley .veil { transition: none; }

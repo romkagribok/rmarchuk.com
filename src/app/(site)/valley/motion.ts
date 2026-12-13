@@ -59,7 +59,6 @@ export function mountValley(frame: HTMLElement, home: boolean) {
     })
     frame.style.setProperty('--x', x * 100 + '%')
     frame.style.setProperty('--y', y * 100 + '%')
-    frame.style.setProperty('--lum', String(0.28 + focus * 0.65))
     clouds.style.opacity = String(0.79 + 0.19 * open - 0.1 * focus)
   }
   function wake() {
