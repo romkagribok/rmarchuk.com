@@ -1,7 +1,9 @@
+import { cottage } from './cottage'
+
 // Adapted from valley-v1.html. Keep the seeded drawing order stable across visits.
 // All markup here comes from the drawing primitives, with no editorial or user input.
 type Contour = (x: number) => number
-export function engrave(svg: SVGSVGElement, compact: boolean) {
+export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
   const W = compact ? 660 : 1200,
     H = compact ? 1180 : 810,
     sx = W / 1200
@@ -325,7 +327,7 @@ export function engrave(svg: SVGSVGElement, compact: boolean) {
     c: Contour = (x) => 722 + 25 * Math.sin(x / 200 - 1.72) + 9 * Math.cos(x / 113)
   function meadow(fn: Contour, col: string, id: string, depth: number, opa: number) {
     let top = terrain((x) => fn(x) + 0.6 * Math.sin(x)),
-      d = top + 'V844H-6Z',
+      d = top + 'V1310H-6Z',
       contours = '',
       marks = '',
       dark = ''
@@ -374,7 +376,13 @@ export function engrave(svg: SVGSVGElement, compact: boolean) {
         [700, 748, 36],
         [631, 771, 50],
         [485, 819, 86],
-        [461, 853, 95],
+        [455, 862, 86],
+        [548, 919, 72],
+        [659, 968, 55],
+        [compact ? 615 : 706, 1078, 42],
+        [compact ? 704 : 792, 1141, 32],
+        [868, 1147, 22],
+        [907, 1126, 16],
       ],
       pts: number[][] = []
     for (let i = 0; i < knots.length - 1; i++) {
@@ -422,7 +430,7 @@ export function engrave(svg: SVGSVGElement, compact: boolean) {
       clip('road', d, line(s, 0.84, 0.72))
     )
   }
-  field += road()
+  const pathToHouse = road()
   function trees(from: number, to: number, fn: Contour, high: number, toLeft: boolean) {
     let s = ''
     for (let i = from; i < to; i += ((r() * 0.85 + 0.46) * 5.8) / sx) {
@@ -453,7 +461,7 @@ export function engrave(svg: SVGSVGElement, compact: boolean) {
       seedheads += mark + 'l-1 -3 2 -3 1 4Z'
     }
   }
-  const fd = terrain(edge) + 'V840H-5Z'
+  const fd = terrain(edge) + 'V1310H-5Z'
   front +=
     path(fd, paper) +
     path(fd, tone) +
@@ -480,10 +488,28 @@ export function engrave(svg: SVGSVGElement, compact: boolean) {
   let bx = 1076 * sx,
     by = edge(1076) + 11
   front += cap(bx, by, 1.11, 7) + cap(bx - 19, by + 5, 0.7, -12) + cap(bx + 17, by + 3, 0.52, 12)
-  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H)
+  // Continue the same ground plane past the first viewport. The mask fades
+  // the engraved field into the paper under the footer copy.
+  const extension = home ? (compact ? 880 : 560) : 0
+  svg.setAttribute('viewBox', `0 0 ${W} ${H + extension}`)
+  svg.style.height = `${100 * (H + extension) / H}%`
+  let foreground = front + pathToHouse
+  if (home) {
+    defs += `<linearGradient id="field-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".60" stop-color="white"/><stop offset="1" stop-color="black"/>
+      </linearGradient>
+      <mask id="field-mask" maskUnits="userSpaceOnUse" x="-20" y="0" width="1240" height="1310">
+        <rect x="-20" width="1240" height="1310" fill="url(#field-fade)"/>
+      </mask>`
+    let grass = ''
+    for (let i = 0; i < 2200; i++) {
+      grass += 'M' + C(r() * 1200, 779 + r() * 520) + 'l' + P((10 + r() * 44) * sx, r() * 3 - 1.5)
+    }
+    foreground = g(field + front + line(grass, .78, .27) + pathToHouse, 'mask="url(#field-mask)"')
+    foreground += g(cottage(), `transform="translate(${C(907,1126)}) scale(${compact ? .95 : 1.14})"`)
+    field = ''
+  }
   svg.innerHTML =
-    '<defs>' +
-    defs +
-    '</defs>' +
-    [distant, middle, hills, field, front].map((s, i) => g(s, 'data-layer="' + i + '"')).join('')
+    '<defs>' + defs + '</defs>' +
+    [distant, middle, hills, field, foreground].map((s, i) => g(s, 'data-layer="' + i + '"')).join('')
 }

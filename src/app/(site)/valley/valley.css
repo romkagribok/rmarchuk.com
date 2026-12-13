@@ -66,3 +66,11 @@
   .valley .fog { animation: none; }
   .valley .veil { transition: none; }
 }
+
+.valley:not(.inside) {
+  position: absolute;
+  height: var(--hero);
+  overflow: visible;
+  overflow-x: clip;
+}
+.valley:not(.inside) .scene { height: auto; }

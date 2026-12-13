@@ -31,9 +31,9 @@ export function mountValley(frame: HTMLElement, home: boolean) {
       (frame.clientWidth <= 600 && frame.clientWidth <= frame.clientHeight)
     if (small !== narrow) {
       small = narrow
-      const size = small ? 'compact' : 'wide'
+      const size = (small ? 'compact' : 'wide') + (home ? '-home' : '')
       if (scene.dataset.size !== size) {
-        engrave(scene, small)
+        engrave(scene, small, home)
         scene.dataset.size = size
       }
       layers = Array.from(scene.querySelectorAll('[data-layer]'))
@@ -137,6 +137,7 @@ export function mountValley(frame: HTMLElement, home: boolean) {
   }
   function aim(event: PointerEvent) {
     if (!motion() || (event.type === 'pointermove' && event.pointerType === 'touch')) return
+    if (window.scrollY > frame.clientHeight * .25) return
     tx = clamp(event.clientX / frame.clientWidth, 0.04, 0.96)
     ty = clamp(event.clientY / frame.clientHeight, 0.56, 0.94)
     hold = performance.now() + (event.pointerType === 'touch' ? 1800 : 1100)
@@ -171,7 +172,7 @@ export function mountValley(frame: HTMLElement, home: boolean) {
         else
           rise(
             clamp(event.clientX / frame.clientWidth, 0.04, 0.96),
-            clamp(event.clientY / frame.clientHeight, 0.7, 0.86),
+            clamp((event.clientY + window.scrollY) / frame.clientHeight, 0.7, 0.86),
             3,
           )
       },

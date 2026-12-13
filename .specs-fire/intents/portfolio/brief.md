@@ -104,3 +104,10 @@ Experience, Journal, About, and relationships to those sections follow this
 first milestone. A project can stand alone while those areas are pending.
 
 The artwork can evolve independently. Visitor analytics are optional.
+
+### Local design review
+
+Roman requested a continuous path to a larger storybook cottage without nearby
+trees, the remaining routes with placeholder content, and a scrollable Three.js
+tree for Projects. Each increment gets its own commit in the same draft PR.
+Real career and journal editing and optional cross-links remain future work.

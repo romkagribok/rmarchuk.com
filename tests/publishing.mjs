@@ -37,6 +37,9 @@ export async function verifyPublishing(base, restart) {
     return { id: doc.id, bytes }
   }
 
+  for (const route of ['/', '/experience', '/journal', '/about']) {
+    assert.match(await page(route), /<h1/)
+  }
   const credentials = { email: 'owner@example.test', password: randomBytes(24).toString('hex') }
   await write('/api/users/first-register', credentials)
   const login = await write('/api/users/login', credentials)
@@ -89,6 +92,7 @@ export async function verifyPublishing(base, restart) {
   await publish(project)
   await restart()
   assert.match(await page('/projects'), /Example project/)
+  assert.match(await page('/'), /Example project/)
   const detail = await page(url)
   assert.match(detail, /A design tradeoff/)
   assert.match(detail, /teal architecture/)
@@ -119,6 +123,7 @@ export async function verifyPublishing(base, restart) {
   assert.doesNotMatch(await page(url), /<video|Open app|Watch recording/)
   await write(api, { _status: 'draft' }, 'PATCH')
   assert.doesNotMatch(await page('/projects'), /New version/)
+  assert.doesNotMatch(await page('/'), /New version/)
   await page(url, 404)
   await page(url + '/diagram', 404)
 }

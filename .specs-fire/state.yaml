@@ -89,6 +89,22 @@ intents:
           - project-editor
         run_id: run-portfolio-plan-001
         completed_at: 2026-12-13T17:01:55.274Z
+      - id: valley-navigation
+        title: Follow the path to the cottage and browse the portfolio
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - public-projects
+        run_id: run-portfolio-plan-002
+        completed_at: 2026-12-13T21:27:18.692Z
+      - id: project-tree
+        title: Explore projects around a Three.js tree
+        status: pending
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - public-projects
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -148,3 +164,11 @@ runs:
           mode: confirm
       started: 2026-12-13T16:51:12.895Z
       completed: 2026-12-13T17:01:55.274Z
+    - id: run-portfolio-plan-002
+      scope: single
+      work_items:
+        - id: valley-navigation
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T21:23:02.157Z
+      completed: 2026-12-13T21:27:18.692Z
