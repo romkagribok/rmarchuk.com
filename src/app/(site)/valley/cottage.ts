@@ -11,6 +11,11 @@ export function cottage(): string {
       <radialGradient id="lamplight">
         <stop stop-color="#ffca49" stop-opacity=".75"/><stop offset="1" stop-color="#ffca49" stop-opacity="0"/>
       </radialGradient>
+      <linearGradient id="woodsmoke" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="-64">
+        <stop stop-color="#84684a" stop-opacity=".63"/>
+        <stop offset=".6" stop-color="#977958" stop-opacity=".48"/>
+        <stop offset="1" stop-color="#b39474" stop-opacity="0"/>
+      </linearGradient>
       <g id="cottage-window">
         <path fill="#965a33" d="M-17 1v-14Q-17-27 0-31Q17-27 17-14V1Z"/>
         <path fill="url(#hearth)" d="M-13 0v-14Q-13-23 0-27Q13-23 13-14V0Z"/>
@@ -29,7 +34,11 @@ export function cottage(): string {
 
     <!-- Bent stone chimney and a wisp of smoke -->
     <g transform="translate(-77 -150) rotate(-7)">
-      <path stroke-width="2" stroke="#947856" opacity=".5" d="M-2-1C-24-28 28-23 14-46M4-5c-3-13 20-16 17-29"/>
+      <g stroke="url(#woodsmoke)">
+        <path class="smoke" stroke-width="2.4" d="M-2 0C-17-20 24-22 12-40S21-55 29-65"/>
+        <path class="smoke" transform="translate(6 -2) scale(.87 .75)" stroke-width="1.8" opacity=".78"
+          d="M-2 0C-17-20 24-22 12-40S21-55 29-65"/>
+      </g>
       <path fill="#dec18e" d="M-8 7h18l-1 22 7 35h-30l7-36Z"/>
       <path fill="url(#cottage-hatch)" d="M2 7h8L9 29l7 35H5L1 26Z"/>
       <path fill="#b77549" d="M-12 0h25l-1 7h-23Z"/>

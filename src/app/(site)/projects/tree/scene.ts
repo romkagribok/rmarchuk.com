@@ -150,6 +150,24 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     },
     { signal },
   )
+  // WebGL clears the drawing buffer after compositing. Repaint the current
+  // pose only on departure, without advancing the camera or the lanterns.
+  const departure = document.querySelector('.valley .departure')
+  departure?.addEventListener(
+    'freeze-oak',
+    () => {
+      if (!canvas.dataset.ready || context.isContextLost()) return
+      const still = document.createElement('canvas')
+      still.width = canvas.width
+      still.height = canvas.height
+      const copy = still.getContext('2d')
+      if (!copy) return
+      renderer.render(scene, camera)
+      copy.drawImage(canvas, 0, 0)
+      departure.replaceChildren(still)
+    },
+    { signal },
+  )
   window.addEventListener('scroll', track, { passive: true, signal })
   document.addEventListener('visibilitychange', wake, { signal })
   motion.addEventListener('change', track, { signal })

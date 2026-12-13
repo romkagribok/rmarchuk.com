@@ -87,4 +87,13 @@
     <use href="#fir" transform="translate(1323 698) scale(1.44 1.34)"/>
     <use href="#fir" transform="translate(1431 736) scale(-1.92 1.62)"/>
   </g>
+  <!-- The nearest boughs reach into the clearing from just outside the frame. -->
+  <g color="#385340">
+    <use href="#fir" transform="translate(178 703) scale(1.35 1.15)"/>
+    <use href="#fir" transform="translate(1258 715) scale(-1.48 1.24)"/>
+  </g>
+  <g color="#1d392e">
+    <use href="#fir" transform="translate(-56 764) rotate(-2.5) scale(3.44 2.39)"/>
+    <use href="#fir" transform="translate(1500 774) rotate(1.3) scale(-3.65 2.6)"/>
+  </g>
 </svg>

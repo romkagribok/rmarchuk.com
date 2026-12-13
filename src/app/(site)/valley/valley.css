@@ -24,6 +24,16 @@
   mask-image: radial-gradient(ellipse 17% 18% at var(--x,50%) var(--y,76%), #0001, black);
 }
 .valley .fog { animation: drift 24s linear alternate infinite; }
+/* The first point stays on the chimney lip as the bends travel upwards. */
+@media (prefers-reduced-motion: no-preference) {
+  .valley .smoke { animation: curl-smoke 5.8s ease-in-out infinite; }
+  .valley .smoke + .smoke { animation-delay: -1.1s; animation-duration: 6.7s; }
+}
+@keyframes curl-smoke {
+  25% { d: path("M-2 0C-7-16 4-20 16-32S4-54 17-66"); }
+  50% { d: path("M-2 0C10-16-9-25 7-38S27-48 15-65"); }
+  75% { d: path("M-2 0C-11-19 12-13 5-32S23-48 34-62"); }
+}
 @keyframes drift {
   from { transform: translateX(-5%); }
   to { transform: translateX(6%); }
@@ -95,7 +105,7 @@
     --trail-height: max(30rem, 75svh, 103vw);
   }
 }
-.valley.dormant, .threshold { display: none; }
+.valley.dormant, .threshold, .departure { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .valley[data-journey] {
     --direction: normal;
@@ -116,7 +126,7 @@
     transform-origin: center var(--oak-base);
     animation: approach-oak 1450ms both;
   }
-  .valley[data-journey="out"]::before, body:has([data-journey="in"]) .clearing {
+  .valley[data-journey="out"] .departure, body:has([data-journey="in"]) .clearing {
     mask-image: radial-gradient(ellipse closest-side, black 45%, transparent 100%);
     mask-position: center;
     mask-repeat: no-repeat;
@@ -145,12 +155,18 @@
     transform-origin: 48% 60%;
     animation-name: near-boughs;
   }
-  .valley[data-journey="out"]::before {
-    content: ''; position: absolute; inset: 0;
-    background: var(--oak-still) center top / 100% var(--clearing-height) no-repeat,
-      url('/forest-floor.svg') center var(--trail-top) / var(--trail-width) var(--trail-height) no-repeat,
+  .valley[data-journey="out"] .departure {
+    display: block;
+    position: absolute; inset: 0;
+    height: var(--clearing-height);
+    background: url('/forest-floor.svg') center var(--trail-top) / var(--trail-width) var(--trail-height) no-repeat,
       var(--forest);
     animation: enter-wood var(--crossing);
+  }
+  .departure canvas { display: block; width: 100%; height: 100%; }
+  .departure:empty::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--oak-still) center / 100% 100% no-repeat;
   }
   body:has([data-journey="in"]) .clearing { animation: enter-wood 1450ms linear both; }
   body:has([data-journey="out"]) :is(.home,header) { animation: return-type 1450ms both; }

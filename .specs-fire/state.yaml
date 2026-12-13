@@ -143,6 +143,15 @@ intents:
           - woodland-trail
         run_id: run-portfolio-plan-007
         completed_at: 2026-12-13T22:38:46.715Z
+      - id: quiet-return
+        title: Keep the oak still on the way home
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - ink-clearing
+        run_id: run-portfolio-plan-008
+        completed_at: 2026-12-13T22:49:24.597Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -250,3 +259,11 @@ runs:
           mode: confirm
       started: 2026-12-13T22:34:42.724Z
       completed: 2026-12-13T22:38:46.715Z
+    - id: run-portfolio-plan-008
+      scope: single
+      work_items:
+        - id: quiet-return
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T22:46:29.833Z
+      completed: 2026-12-13T22:49:24.597Z

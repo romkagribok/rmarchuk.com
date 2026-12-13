@@ -23,8 +23,13 @@ export default function Valley() {
     // Keep the outgoing engraving intact until we pass through its trees.
     const unmount = grove ? undefined : mountValley(element, home)
     const scene = element.querySelector<SVGSVGElement>('.scene')!
-    function finish() {
+    const departure = element.querySelector('.departure')!
+    function clearJourney() {
       element.removeAttribute('data-journey')
+      departure.replaceChildren()
+    }
+    function finish() {
+      clearJourney()
       if (grove) {
         scene.replaceChildren()
         delete scene.dataset.size
@@ -35,6 +40,8 @@ export default function Valley() {
       return unmount
     }
 
+    // Capture before the outgoing page's passive effects dispose its renderer.
+    if (leaving && from === '/projects') departure.dispatchEvent(new Event('freeze-oak'))
     element.dataset.journey = entering ? 'in' : 'out'
     const animation = element.querySelector('.art')!.getAnimations()[0]
     animation?.addEventListener('finish', finish)
@@ -44,13 +51,14 @@ export default function Valley() {
       animation?.removeEventListener('finish', finish)
       reduce.removeEventListener('change', finish)
       window.clearTimeout(fallback)
-      element.removeAttribute('data-journey')
+      clearJourney()
       unmount?.()
     }
   }, [path, home, grove])
 
   return (
     <div className={grove ? 'valley dormant' : home ? 'valley' : 'valley inside'} ref={frame}>
+      <div className="departure" aria-hidden="true" />
       <div className="art" aria-hidden="true">
         <svg className="scene" preserveAspectRatio="none" />
         <div className="clouds" />
