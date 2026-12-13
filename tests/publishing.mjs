@@ -65,7 +65,10 @@ export async function verifyPublishing(base, restart) {
   await page(api + '?draft=true', 403)
   await page(url, 404)
   await page(url + '/diagram', 404)
-  assert.doesNotMatch(await page('/projects'), /First draft/)
+  // The static scene always has three lanterns, even with an empty catalog.
+  const empty = await page('/projects')
+  assert.doesNotMatch(empty, /First draft/)
+  assert.equal(empty.split('id="projects-index"')[0].match(/Preview ·/g)?.length, 3)
 
   const first = await upload('teal')
   const second = await upload('gold')
@@ -91,7 +94,9 @@ export async function verifyPublishing(base, restart) {
   await invalid({ ...project, repositoryURL: 'javascript:alert(1)' })
   await publish(project)
   await restart()
-  assert.match(await page('/projects'), /Example project/)
+  const single = await page('/projects')
+  assert.match(single, /Example project/)
+  assert.equal(single.split('id="projects-index"')[0].match(/Preview ·/g)?.length, 2)
   assert.match(await page('/'), /Example project/)
   const detail = await page(url)
   assert.match(detail, /A design tradeoff/)

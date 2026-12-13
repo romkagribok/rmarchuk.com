@@ -23,9 +23,9 @@ export function makeOak() {
   const pick = <T>(values: T[]) => values[Math.floor(random() * values.length)]
   const positions: number[] = []
   const colors: number[] = []
-  const ink = new Color('#412619')
-  const pale = new Color('#f9ca77')
-  const wood = new Color('#98603a')
+  const ink = new Color('#2a2019')
+  const pale = new Color('#dcb888')
+  const wood = new Color('#855234')
   const light = new Vector3(-0.68, 0.52, 0.53).normalize()
 
   function triangle(a: Vector3, b: Vector3, c: Vector3, color: Color) {
@@ -84,7 +84,7 @@ export function makeOak() {
 
   // Fold each leaf along the midrib. Each spray is a shallow, irregular
   // volume with sunlit upper leaves and a darker underside.
-  const leaves = ['#643819', '#985020', '#b76a29', '#d48a32', '#e2a338', '#efb845', '#f0c463', '#ffdc80'].map(
+  const leaves = ['#0e2e23', '#193e30', '#275239', '#39653e', '#4e8046', '#709a50', '#94b45b', '#bfd379'].map(
     (c) => new Color(c),
   )
   function spray(center: Vector3, size: number) {
@@ -211,7 +211,7 @@ export function makeOak() {
       [2.84, 4.49, -2.8],
     ],
   ]
-  boughs.forEach((points, index) => {
+  const branches = boughs.map((points, index) => {
     const curve = limb(points.map(vec), index < 2 ? 0.44 : 0.29, 0.032)
     const count = index < 2 ? 7 : 4
     for (let j = 0; j < count; j++) {
@@ -231,10 +231,11 @@ export function makeOak() {
       }
     }
     spray(curve.getPointAt(1), 0.81)
+    return curve
   })
   spray(trunk.getPointAt(1), 1.08)
 
-  const grass = ['#694528', '#a27532', '#bb8c36', '#e0ae4c', '#edca76'].map((c) => new Color(c))
+  const grass = ['#213a29', '#385236', '#5f773b', '#a0a955', '#c6be6e'].map((c) => new Color(c))
   for (let i = 0; i < 2900; i++) {
     const theta = random() * tau
     const distance = 0.65 + random() * 4.75
@@ -280,10 +281,42 @@ export function makeOak() {
     mushroom(x - 0.22, z + 0.06, 0.16)
   }
 
+  // A foreshortened bough reaches out in front of the trunk. All three
+  // suspension points come from the curves used to sweep the wood.
+  const front = limb(
+    [
+      new Vector3(-0.74, 2.42, 0.1),
+      new Vector3(-0.94, 2.76, 0.71),
+      new Vector3(-0.44, 3.08, 1.16),
+      new Vector3(0.02, 3.16, 1.54),
+      new Vector3(0.39, 3.47, 1.74),
+    ],
+    0.155,
+    0.034,
+  )
+  limb([front.getPointAt(0.68), new Vector3(-0.19, 3.49, 1.78), new Vector3(-0.46, 3.68, 1.91)], 0.06, 0.007)
+  spray(front.getPointAt(1), 0.47)
+
+  function anchors(halfWidth: number) {
+    // On narrow screens, hang each light further in on the same limb.
+    const reach = Math.min(3.45, halfWidth * 0.53)
+    const outer = branches.slice(0, 2).map((branch) => {
+      let start = 0,
+        end = 1
+      for (let i = 0; i < 12; i++) {
+        const t = (start + end) / 2
+        if (Math.abs(branch.getPointAt(t).x) < reach) start = t
+        else end = t
+      }
+      return branch.getPointAt(start)
+    })
+    return [...outer, front.getPointAt(0.8)]
+  }
+
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
   const oak = new Group()
   oak.add(new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true, side: DoubleSide })))
-  return oak
+  return { oak, anchors }
 }

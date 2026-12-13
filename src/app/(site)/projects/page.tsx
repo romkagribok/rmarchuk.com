@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { listProjects } from '@/projects'
-import Lantern from './tree/Lantern'
 import Oak from './tree/Oak'
 import './projects.css'
 
@@ -12,6 +11,7 @@ export const metadata = { title: 'Projects' }
 const notes = [
   { href: '/about#home-server', title: 'Home server', detail: 'Preview · Self-hosting' },
   { href: '/journal#valley', title: 'This website', detail: 'Preview · Illustration' },
+  { href: '/experience', title: 'Experience', detail: 'Preview · Background' },
 ]
 
 export default async function Projects() {
@@ -32,7 +32,6 @@ export default async function Projects() {
             {markers.map(({ title, href, detail }) => (
               <li key={href}>
                 <Link prefetch={false} href={href}>
-                  <Lantern />
                   <strong>{title}</strong>
                   <span>{detail}</span>
                 </Link>

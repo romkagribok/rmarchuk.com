@@ -7,11 +7,15 @@ import './valley.css'
 
 export default function Valley() {
   const frame = useRef<HTMLDivElement>(null)
-  const home = usePathname() === '/'
+  const path = usePathname()
+  const home = path === '/'
+  const grove = path === '/projects'
 
   useEffect(() => {
     if (frame.current) return mountValley(frame.current, home)
-  }, [home])
+  }, [home, grove])
+
+  if (grove) return null
 
   return (
     <div className={home ? 'valley' : 'valley inside'} ref={frame}>
