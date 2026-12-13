@@ -51,7 +51,7 @@ blockquote { padding-left: 1.2em; margin-inline: 0; border-left: 2px solid var(-
 pre { overflow-x: auto; }
 
 .notes { max-width: 40rem; }
-.notes small { display: block; margin-bottom: .8rem; color: var(--ochre); font: italic 1rem Georgia, serif; }
+.notes small, article small { display: block; margin-bottom: .8rem; color: var(--ochre); font: italic 1rem Georgia, serif; }
 .home { height: var(--hero); position: relative; text-align: center; pointer-events: none; }
 .home a, footer a { pointer-events: auto; }
 .hello { position: absolute; top: 24%; width: 100%; }

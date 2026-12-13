@@ -62,7 +62,9 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
         visible.some(
           (near) =>
             Math.abs(screen.x - near.screen.x) < lamp.half + near.half + 6 &&
-            Math.abs(screen.y - near.screen.y) < Math.max(lamp.tall, near.tall) + 4,
+            // Captions start below the glass. A taller lower caption only extends down.
+            screen.y + lamp.tall + 4 > near.screen.y &&
+            near.screen.y + near.tall + 4 > screen.y,
         )
       link.toggleAttribute('data-covered', covered)
       if (!covered) visible.push(lamp)

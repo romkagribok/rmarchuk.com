@@ -1,5 +1,5 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import Link from 'next/link'
+import ProjectArticle from '../ProjectArticle'
 import { notFound } from 'next/navigation'
 import { getProject } from '@/projects'
 
@@ -17,36 +17,26 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound()
 
   const { title, description, demoType, demoURL, repositoryURL, engineeringDecisions, diagram } = project
-  const image = `/projects/${project.slug}/diagram`
-  const recording = demoType === 'video' && demoURL && /\.(mp4|webm)$/i.test(new URL(demoURL).pathname)
+  const hasDecisions = engineeringDecisions.root.children.some(
+    node => node.type !== 'paragraph' || (Array.isArray(node.children) && node.children.length > 0),
+  )
 
   return (
-    <main className="page">
-      <Link href="/projects" className="back" prefetch={false}>← All projects</Link>
-      <article>
-        <h1>{title}</h1>
-        <p className="intro">{description}</p>
-        <div className="links">
-          {demoType !== 'none' && demoURL && !recording && (
-            <a href={demoURL}>{demoType === 'video' ? 'Watch recording' : 'Open app'} ↗</a>
-          )}
-          {repositoryURL && <a href={repositoryURL}>View source ↗</a>}
-        </div>
-        {recording && <video aria-label={`${title} demo`} controls playsInline preload="none" src={demoURL} />}
-        {typeof diagram === 'object' && diagram && (
-          <section>
-            <h2>Architecture</h2>
-            <a href={image}>
-              <img src={image} alt={diagram.alt} width={diagram.width ?? undefined} height={diagram.height ?? undefined} />
-              View full-size diagram ↗
-            </a>
-          </section>
-        )}
-        <section>
-          <h2>Engineering decisions</h2>
-          <RichText data={engineeringDecisions} />
-        </section>
-      </article>
-    </main>
+    <ProjectArticle
+      title={title}
+      description={description}
+      demoType={demoType}
+      demoURL={demoURL}
+      repositoryURL={repositoryURL}
+      recordingPlanned={project.slug === 'booksaver'}
+      diagram={typeof diagram === 'object' && diagram ? {
+        src: `/projects/${project.slug}/diagram`,
+        alt: diagram.alt,
+        width: diagram.width,
+        height: diagram.height,
+      } : undefined}
+    >
+      {hasDecisions && <RichText data={engineeringDecisions} />}
+    </ProjectArticle>
   )
 }

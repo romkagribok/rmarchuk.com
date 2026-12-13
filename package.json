@@ -19,6 +19,7 @@
     "dev": "next dev --hostname 127.0.0.1",
     "start": "next start --hostname 127.0.0.1",
     "build": "next build",
+    "build:public": "sh deploy/build-public.sh",
     "typecheck": "next typegen && tsc --noEmit",
     "payload": "payload",
     "test": "node --test tests/publishing.test.mjs"

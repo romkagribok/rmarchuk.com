@@ -8,8 +8,8 @@ Personal website of Roman Marchuk.
 
 ## Local portfolio
 
-Use Node 24.24.0 and a running Docker engine. The new application runs on
-loopback. The deployment instructions below still serve the static site.
+Use Node 24.24.0 and a running Docker engine for the local editor. The public
+release below runs independently of Payload and PostgreSQL.
 
 Once per machine, create two private values outside the checkout. Keep them
 for later sessions. Changing the database password here will not change an
@@ -61,7 +61,7 @@ Use `docker compose -f compose.local.yaml stop` to stop the local container.
 
 PostgreSQL stores documents and revisions in the Compose volume. Keep the
 `.local/diagrams` directory with that data when moving or backing up a checkout.
-Production routing, persistent volume mounts and private Tailscale access remain
+Hosting the editor with persistent storage and private Tailscale access remains
 separate deployment work. Keep the admin and API off the public hostname.
 
 ### Verify locally
@@ -76,31 +76,61 @@ After changing a collection, run `npm run payload -- generate:types` and
 `npm run payload -- generate:importmap`. Generate schema changes with
 `npm run payload -- migrate:create change_name` and review them before applying.
 
-## How the static site is served
+## Public portfolio
 
-From a home server set up with [romkagribok/home-server](https://github.com/romkagribok/home-server):
-Cloudflare → `cloudflared` → the shared Caddy's Cloudflare door → the `rmarchuk-site` container.
-For now the site is static files in `site/`, served by the `caddy` image.
+Cloudflare Tunnel and the shared Caddy on the [home server](https://github.com/romkagribok/home-server)
+route rmarchuk.com to the site container on the private Docker network. Its
+Caddy serves the Next.js export, including the navigation data, Three.js
+bundle and diagrams. No admin routes, API, database or credentials ship.
 
-| File | Goes to (on the server) |
-|---|---|
-| `deploy/compose.yml` | `/opt/srv/rmarchuk-site/compose.yml` |
-| `deploy/rmarchuk.caddy` | `/opt/srv/caddy/cloudflare/rmarchuk.caddy` |
+For this intermediate release, the public project list and BookSaver copy
+come from `deploy/public/projects`. The diagram comes from
+`docs/projects/booksaver/booksaver-architecture.png`. Both the local editor
+and export use the same page components. Publishing or unpublishing locally
+does **not** alter the public snapshot. Change the public content and deploy
+again to publish or remove it.
 
 ## Deploy
 
-From a clean checkout on the admin Mac:
+On the admin Mac, use Node 24.24.0 and a clean checkout of the release commit.
+Keep each image tagged with the source revision. Build with only the generated
+image context. The public build needs no running database or Payload keys.
 
 ```bash
+set -eo pipefail
+npm ci
 sha=$(git rev-parse --short HEAD)
-git archive HEAD | ssh homeserver "docker build -t rmarchuk-site:$sha - && docker tag rmarchuk-site:$sha rmarchuk-site:latest"
-ssh homeserver 'mkdir -p /opt/srv/rmarchuk-site'
-scp deploy/compose.yml homeserver:/opt/srv/rmarchuk-site/compose.yml
-scp deploy/rmarchuk.caddy homeserver:/opt/srv/caddy/cloudflare/rmarchuk.caddy
-ssh homeserver 'docker compose -f /opt/srv/rmarchuk-site/compose.yml up -d && docker compose -f /opt/srv/caddy/compose.yml restart'
+mkdir -p .local
+npm run build:public | tee .local/build-public.log
+context=$(sed -n 's/^Docker build context: //p' .local/build-public.log)
+test -s "$context/out/projects/booksaver.html"
+COPYFILE_DISABLE=1 tar --format ustar -C "$context" -czf - Dockerfile Caddyfile out |
+  ssh homeserver "docker build -t rmarchuk-site:$sha -"
 ```
 
-First time only, point the domain and `www` (which Caddy redirects to `rmarchuk.com`) at the tunnel:
-`ssh homeserver 'cloudflared tunnel route dns homeserver rmarchuk.com && cloudflared tunnel route dns homeserver www.rmarchuk.com'`.
+Use a temporary loopback port to check the new image before changing the live tag.
+Check the pages, project diagram and navigation, plus 404 responses for admin and API.
 
-Development is tracked with the [FIRE flow](https://github.com/fabriqaai/specs.md) in `.specs-fire/`. Run `npm ci` once per clone: FIRE's scripts need the `yaml` package.
+```bash
+ssh homeserver "docker run -d --name rmarchuk-check-$sha -p 127.0.0.1:38009:80 rmarchuk-site:$sha"
+ssh homeserver 'curl -fsS http://127.0.0.1:38009/projects -o /dev/null'
+ssh homeserver "docker rm -f rmarchuk-check-$sha"
+```
+
+The existing service uses `/opt/srv/rmarchuk-site/compose.yml`.
+Recreate only this service. Keep the previous image ID for rollback.
+
+```bash
+previous=$(ssh homeserver 'docker inspect -f "{{.Image}}" rmarchuk-site')
+echo "Previous image $previous"
+ssh homeserver "docker tag rmarchuk-site:$sha rmarchuk-site:latest && docker compose -f /opt/srv/rmarchuk-site/compose.yml up -d --no-deps --force-recreate rmarchuk-site"
+curl -fsS --retry 5 https://rmarchuk.com/projects/booksaver -o /dev/null
+```
+
+To roll back, tag the saved image ID as `rmarchuk-site:latest` on the server
+and repeat the Compose command. The shared proxy needs no restart for releases.
+On first installation, copy `deploy/compose.yml` to the path above and
+`deploy/rmarchuk.caddy` to `/opt/srv/caddy/cloudflare/rmarchuk.caddy`, reload
+the shared proxy and route the apex and www hostnames to the existing tunnel.
+
+Development is tracked in `.specs-fire/`.

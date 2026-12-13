@@ -13,8 +13,9 @@ export default function About() {
         <a href="https://github.com/romkagribok">GitHub ↗</a>
       </div>
       <section id="home-server">
-        <h2>At home</h2>
-        <p>The cottage at the end of the path stands for a spare MacBook. It’s the server behind rmarchuk.com. A longer tour of the setup is coming.</p>
+        <small>Coming soon</small>
+        <h2>Home server tour</h2>
+        <p>The cottage at the end of the path stands for a spare MacBook. It’s the server behind rmarchuk.com.</p>
       </section>
     </main>
   )

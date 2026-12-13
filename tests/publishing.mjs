@@ -68,7 +68,7 @@ export async function verifyPublishing(base, restart) {
   // The static scene always has three lanterns, even with an empty catalog.
   const empty = await page('/projects')
   assert.doesNotMatch(empty, /First draft/)
-  assert.equal(empty.split('id="projects-index"')[0].match(/Preview ·/g)?.length, 3)
+  assert.equal(empty.split('id="projects-index"')[0].match(/Coming soon/g)?.length, 3)
 
   const first = await upload('teal')
   const second = await upload('gold')
@@ -96,7 +96,7 @@ export async function verifyPublishing(base, restart) {
   await restart()
   const single = await page('/projects')
   assert.match(single, /Example project/)
-  assert.equal(single.split('id="projects-index"')[0].match(/Preview ·/g)?.length, 2)
+  assert.equal(single.split('id="projects-index"')[0].match(/Coming soon/g)?.length, 2)
   const home = await page('/')
   assert.doesNotMatch(home, /Example project|class="follow"|class="feature"/)
   assert.match(home, /class="forest-pin"[^>]*><span>Projects<\/span>/)
@@ -143,7 +143,7 @@ export async function verifyPublishing(base, restart) {
   const overview = await page('/projects')
   const [foreground, index] = overview.split('id="projects-index"')
   assert.equal(foreground.match(/href="\/projects\/work-\d"/g)?.length, 3)
-  assert.doesNotMatch(foreground, /Preview ·/)
+  assert.doesNotMatch(foreground, /Coming soon/)
   for (let number = 1; number <= 4; number++) {
     assert.ok(index.includes('href="/projects/work-' + number + '"'))
   }
