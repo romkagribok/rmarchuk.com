@@ -2,16 +2,29 @@ body:has(.grove) header {
   position: absolute; inset: 0 0 auto;
   background: linear-gradient(#f9f5decd, transparent);
 }
-.walk { height: max(174svh, 63rem); }
+.grove { overflow: clip; --print-height: clamp(31rem, 55.56vw, 100svh); }
 .clearing {
-  position: sticky; top: 0; isolation: isolate; overflow: hidden;
+  position: relative; isolation: isolate;
   height: max(100svh, 36rem);
   background: #d6dfbf url('/project-oak.webp') center/100% 100% no-repeat;
 }
-.clearing::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(transparent 80%, #142e255e 89%, #142e25 100%);
-  z-index: -1;
+/* The first 18% of the print overlaps the grass at the foot of the oak.
+   Anchor it to the same ground line for WebGL and the static scene. */
+.trail {
+  position: absolute; top: 100%; left: 0; width: 100%; height: var(--print-height);
+  transform: translateY(-18%); pointer-events: none; z-index: -1;
+  background: url('/forest-floor.svg') center / 100% 100% no-repeat;
+}
+.trail-bend { display: none; }
+@media (max-aspect-ratio: 23/25) {
+  .trail-bend {
+    display: block; position: absolute; bottom: 97%; width: 100%;
+    height: calc(max(24svh, 8.64rem) - 15%);
+  }
+}
+.trail-fox {
+  position: absolute; left: 63%; top: 32.5%; width: 29.17%;
+  height: 33.75%;
 }
 .oak {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -58,9 +71,9 @@ body:has(.grove) header {
 .plantings a:is(:hover,:focus-visible) span { opacity: 1; }
 .plantings a:focus-visible { outline: 2px solid #fff4bb; border-radius: 40%; }
 .to-list {
-  position: absolute; bottom: 2.8%; right: 6%;
+  position: absolute; bottom: 7.5%; right: 6%;
   color: #fff7dc; font: .96rem var(--sans); padding: .5rem;
-  text-shadow: 0 1px 3px #0a1f16;
+  text-shadow: 0 1px 2px #0a1f16, 0 0 6px #0a1f16, 0 0 12px #0a1f16;
 }
 .to-list:hover { color: white; }
 @media (max-aspect-ratio: 23/25) {
@@ -72,48 +85,51 @@ body:has(.grove) header {
   .plantings li:nth-child(3) a { left: 50.29%; top: 69.07%; }
   .plantings strong { font-size: clamp(.94rem,4vw,1.24rem); max-width: 41vw; }
   .plantings span { max-width: 36vw; font-size: .75rem; }
-  .to-list { right: 50%; transform: translateX(50%); bottom: 1.6%; font-size: .9rem; }
+  .to-list { right: 4%; bottom: 8%; font-size: .9rem; }
 }
-/* The last band of grass and the top of the index share a shadow. */
-.grove { background: #142e25; }
 #projects-index {
-  --rule: #cbca913f;
-  --ochre: #ead393;
-  --ink: #fff7da;
-  margin: 0; width: 100%; max-width: none; min-height: 67svh;
-  padding: clamp(3rem, 8svh, 7rem) max(10%, (100% - 38rem) / 2) clamp(7rem, 15svh, 12rem);
-  isolation: isolate; overflow: hidden; color: #eee7cd;
-  background: linear-gradient(#142e25, #0d221c 94%);
+  margin: 0 0 0 13%; width: 42%; max-width: 38rem;
+  min-height: calc(var(--print-height) * .82);
+  padding: calc(var(--print-height) * .21) 0 5rem;
+  --rule: #9b803c59;
 }
-#projects-index::before, #projects-index::after {
-  content: ''; position: absolute; z-index: -1; pointer-events: none;
-  width: min(30vw, 28rem); aspect-ratio: 420/550;
-  background: url('/forest-floor.svg') bottom / contain no-repeat;
-  bottom: 0; left: 0;
-}
-#projects-index::after {
-  left: auto; right: -3%; width: min(24vw, 22rem);
-  transform: scaleX(-1); opacity: .62;
-}
-#projects-index h2 { font-size: clamp(2rem, 3.5vw, 3rem); font-style: italic; }
-#projects-index h3 { margin: 0; font-size: clamp(1.35rem, 2.2vw, 1.63rem); }
-#projects-index .index { margin: 2.6rem 0; }
-#projects-index .index a { padding: 1.75rem 0; }
+#projects-index h2 { font-size: clamp(2rem, 3.5vw, 3.25rem); font-style: italic; }
+#projects-index h3 { margin: 0; font-size: clamp(1.35rem, 2.2vw, 1.68rem); }
+#projects-index .index { margin: 2rem 0; }
+#projects-index .index a { padding: 1.5rem 0; }
 #projects-index .index p {
-  color: #bfccb9; max-width: 54ch; margin: .85rem 2rem 0 0;
-  font-size: 1.04rem; line-height: 1.65;
+  color: #574a36; max-width: 54ch; margin: .78rem 1rem 0 0;
+  font-size: 1.05rem; line-height: 1.65;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 #projects-index .index a:hover h3 { color: var(--ochre); }
-@media (max-width: 930px) {
-  #projects-index { padding: 3rem 8% 12rem; }
-  #projects-index::before { width: 13rem; left: -1rem; }
-  #projects-index::after { width: 10rem; }
+@media (max-width: 760px) {
+  .grove { --print-height: clamp(20rem, 75vw, 31rem); }
+  .trail { width: 116%; left: -8%; }
+  .trail-fox { top: 24%; left: 60%; width: 33%; height: 42%; }
+  #projects-index {
+    width: 84%; margin-inline: auto; min-height: 0;
+    padding: calc(var(--print-height) * .47) 0 4rem;
+  }
+  #projects-index h2 { font-size: clamp(2.1rem, 7vw, 2.65rem); }
+  #projects-index .index { margin: 1.65rem 0; }
 }
-
 @media (prefers-reduced-motion: no-preference) {
+  .fox-visitor { animation: approach-fox 7s ease-in-out infinite; }
+  .fox-wings { transform-origin: 82px 51px; animation: flutter .64s ease-in-out infinite alternate; }
+  .fox-ear { transform-origin: 207px 56px; animation: listen 8s ease-in-out infinite; }
   .clearing { animation: enter-clearing .8s ease-out; }
   .plantings { animation: illuminate .9s ease-out; }
+}
+@keyframes approach-fox {
+  0%, 100% { transform: translate(-5px, 3px) rotate(-6deg); }
+  33% { transform: translate(10px, -15px); }
+  68% { transform: translate(18px, -8px) rotate(5deg); }
+}
+@keyframes flutter { to { transform: scaleX(.52) rotate(17deg); } }
+@keyframes listen {
+  0%, 62%, 68%, 100% { transform: rotate(0); }
+  64% { transform: rotate(15deg); }
 }
 @keyframes enter-clearing {
   from { opacity: .12; transform: translateY(1.3rem); }
@@ -123,11 +139,6 @@ body:has(.grove) header {
   0%, 35% { opacity: 0; }
   100% { opacity: 1; }
 }
-.walk:not(:has(.oak[data-ready])) { height: auto; }
-@media (prefers-reduced-motion: reduce) {
-  .walk { height: auto; }
-}
-
 .turn, .reset-view { display: none; }
 .oak[data-ready] ~ .turn {
   display: block; position: absolute; inset: 0; cursor: grab;
@@ -136,14 +147,13 @@ body:has(.grove) header {
 .turn:active { cursor: grabbing; }
 .turn:focus-visible { outline-offset: -6px; }
 .oak[data-ready] ~ .reset-view:not([hidden]) {
-  display: block; position: absolute; left: 6%; bottom: 2.8%;
+  display: block; position: absolute; left: 6%; bottom: 7.5%;
   min-height: 44px; padding: .5rem; cursor: pointer;
   background: none; border: 0; color: #fff7dc; font: .92rem var(--sans);
   text-decoration: underline; text-underline-offset: .28em;
-  text-shadow: 0 1px 3px #0a1f16;
+  text-shadow: 0 1px 2px #0a1f16, 0 0 6px #0a1f16, 0 0 12px #0a1f16;
 }
 .plantings a[data-covered]:not(:focus-visible) { opacity: 0; pointer-events: none; }
 @media (max-aspect-ratio: 23/25) {
-  .oak[data-ready] ~ .reset-view:not([hidden]) { left: 4%; bottom: 1.6%; min-height: 0; }
-  .reset-view:not([hidden]) ~ .to-list { right: 4%; transform: none; }
+  .oak[data-ready] ~ .reset-view:not([hidden]) { left: 4%; bottom: 8%; min-height: 0; }
 }

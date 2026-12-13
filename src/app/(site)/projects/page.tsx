@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { listProjects } from '@/projects'
 import Oak from './tree/Oak'
+import TrailFox from './TrailFox'
 import './projects.css'
 
 export const dynamic = 'force-dynamic'
@@ -27,6 +28,25 @@ export default async function Projects() {
       <div className="walk">
         <div className="clearing">
           <Oak />
+          <div className="trail" aria-hidden="true">
+            {/* Taller clearings have an extra bend between the oak and the printed bank. */}
+            <svg
+              className="trail-bend"
+              viewBox="0 0 1440 200"
+              preserveAspectRatio="none"
+              fill="none"
+              stroke="#51442d"
+            >
+              <path
+                fill="#f8efd8"
+                strokeWidth="2"
+                d="M834 200C761 154 625 145 622 101S895 51 815 0
+                   C872 50 603 52 594 100S745 164 817 200"
+              />
+              <path d="M701 72Q611 85 614 106M621 130Q643 144 722 162M637 82l9-1m-20 41h13m27 22h16" />
+            </svg>
+            <TrailFox />
+          </div>
           <h1>Projects</h1>
           <ul className="plantings">
             {markers.map(({ title, href, detail }) => (

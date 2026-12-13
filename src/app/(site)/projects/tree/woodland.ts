@@ -25,6 +25,8 @@ export function woodland(compact: boolean) {
     // Leave an uneven strip of sky for the navigation and page title.
     const sky = !compact && x < w * 0.25 ? 0.26 : 0.11
     height = Math.min(height, y - h * (sky + 0.095 * Math.sin(x / 48) ** 2))
+    // Broken pen strokes pick out the boughs on the nearer ranks.
+    const needles = new Path2D()
     ctx.beginPath()
     for (const sign of [-1, 1]) {
       ctx.moveTo(x, y - height)
@@ -37,12 +39,29 @@ export function woodland(compact: boolean) {
         ctx.lineTo(x + r * 0.64, b + height * 0.041)
         ctx.lineTo(x + r * 0.74, b + height * 0.055)
         ctx.lineTo(x + r * 0.25, b + height * 0.035)
+        if (height > 0.28 * h) {
+          needles.moveTo(x, b - height * 0.016)
+          needles.quadraticCurveTo(x + r * 0.45, b + height * 0.026, x + r, b + height * 0.054)
+          for (let i = 2; i < 10; i++) {
+            const reach = i / 10
+            const tip = b + height * (0.074 * reach - 0.016)
+            needles.moveTo(x + r * reach, tip)
+            needles.lineTo(x + r * (reach + 0.043), tip + height * (0.006 + 0.009 * Math.sin(i * k) ** 2))
+          }
+        }
       }
       ctx.lineTo(x, y - height * 0.08)
       ctx.closePath()
     }
     ctx.fill()
     ctx.fillRect(x - width * 0.046, y - height * 0.57, width * 0.092, height * 0.57)
+    if (height > 0.28 * h) {
+      needles.moveTo(x, y - height * 0.97)
+      needles.lineTo(x - width * 0.025, y)
+      ctx.strokeStyle = '#ecedb838'
+      ctx.lineWidth = 1.22
+      ctx.stroke(needles)
+    }
   }
 
   // Successively darker silhouettes follow the sides of the clearing.
@@ -117,11 +136,18 @@ export function woodland(compact: boolean) {
     ctx.fill()
   }
   ctx.globalAlpha = 1
-  const shade = ctx.createLinearGradient(0, h * 0.82, 0, h)
-  shade.addColorStop(0, '#132c2400')
-  shade.addColorStop(1, '#122a22c9')
-  ctx.fillStyle = shade
-  ctx.fillRect(0, h * 0.82, w, h * 0.18)
+  // Short engraved marks follow the same ground plane as the printed trail.
+  for (let i = 0; i < 3200; i++) {
+    const x = rand() * w
+    const y = (horizon + rand() * (1 - horizon)) * h
+    const length = rand() * 31 + 3
+    ctx.strokeStyle = rand() < 0.5 ? '#f6e9a643' : '#17241561'
+    ctx.lineWidth = 1.3
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(x + length, y + length * Math.cos(x / 86) * 0.077)
+    ctx.stroke()
+  }
 
   const texture = new CanvasTexture(paper)
   texture.colorSpace = SRGBColorSpace

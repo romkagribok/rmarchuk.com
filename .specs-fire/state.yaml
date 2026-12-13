@@ -125,6 +125,15 @@ intents:
           - woodland-lanterns
         run_id: run-portfolio-plan-005
         completed_at: 2026-12-13T22:09:20.820Z
+      - id: woodland-trail
+        title: Follow the woodland trail from the oak to the project index
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - forest-journey
+        run_id: run-portfolio-plan-006
+        completed_at: 2026-12-13T22:29:58.919Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -216,3 +225,11 @@ runs:
           mode: confirm
       started: 2026-12-13T22:00:00.493Z
       completed: 2026-12-13T22:09:20.820Z
+    - id: run-portfolio-plan-006
+      scope: single
+      work_items:
+        - id: woodland-trail
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T22:23:07.033Z
+      completed: 2026-12-13T22:29:58.919Z

@@ -115,10 +115,10 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     x += (horizontal - x) * ease
     y += (vertical - y) * ease
     const angle = motion.matches ? 0 : (progress - 0.4) * (compact ? 0.32 : 0.61) + x * 0.13
-    const focus = (compact ? 3.32 : 3.24) + progress * 0.28
+    const focus = (compact ? 3.32 : 3.24) + progress * 0.08
     camera.position.set(Math.sin(angle) * 18, focus + 3.1 + progress * 1.9 + y * 0.55, Math.cos(angle) * 18)
     camera.lookAt(0, focus, 0)
-    camera.zoom = 1 + progress * (compact ? 0.055 : 0.115)
+    camera.zoom = 1 + progress * (compact ? 0.025 : 0.04)
     camera.updateProjectionMatrix()
     oak.rotation.y = turn.advance(ease)
     fireflies.rotation.y = progress * 0.52 + x * 0.08
