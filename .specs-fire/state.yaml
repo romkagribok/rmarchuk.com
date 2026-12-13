@@ -100,11 +100,13 @@ intents:
         completed_at: 2026-12-13T21:27:18.692Z
       - id: project-tree
         title: Explore projects around a Three.js tree
-        status: pending
+        status: completed
         complexity: medium
         mode: confirm
         depends_on:
           - public-projects
+        run_id: run-portfolio-plan-003
+        completed_at: 2026-12-13T21:34:45.161Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -172,3 +174,11 @@ runs:
           mode: confirm
       started: 2026-12-13T21:23:02.157Z
       completed: 2026-12-13T21:27:18.692Z
+    - id: run-portfolio-plan-003
+      scope: single
+      work_items:
+        - id: project-tree
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T21:27:36.168Z
+      completed: 2026-12-13T21:34:45.161Z

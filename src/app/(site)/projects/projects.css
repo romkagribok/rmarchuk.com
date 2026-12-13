@@ -1,0 +1,100 @@
+body:has(.grove) header { position: absolute; inset: 0 0 auto; }
+body:has(.grove) .valley.inside .veil { background: linear-gradient(var(--paper), #fff1ce61 55%, #fbe3b3c9 90%); }
+body:has(.grove) .valley.inside .scene { opacity: .72; }
+.walk { height: max(174svh, 63rem); }
+.clearing {
+  position: sticky; top: 0; isolation: isolate; overflow: hidden;
+  height: max(100svh, 36rem);
+  background: radial-gradient(ellipse 55% 61% at 50% 45%, #ffeaae9c, transparent),
+    linear-gradient(transparent 51%, #ffe5b448 72%, #dca65a72 85%, var(--paper));
+}
+.clearing::before {
+  content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(ellipse 32% 7% at 50% 79%, #602e0ad9, #9f5a2057 62%, transparent 100%);
+}
+.oak {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: -1; opacity: 0;
+}
+/* A transparent render of this mesh keeps the same composition on first
+   paint, when scripting is off, and when a GPU context is unavailable. */
+.clearing::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  background: url('/project-oak.webp') center / auto 100% no-repeat;
+}
+.clearing:has(.oak[data-ready])::after { display: none; }
+.oak[data-ready] { opacity: 1; }
+.clearing h1 {
+  position: absolute; top: 16%; left: 6%; font-size: clamp(2rem, 3.6vw, 3.5rem);
+  font-style: italic; text-shadow: 0 0 18px #fff6dd;
+}
+.plantings { list-style: none; padding: 0; margin: 0; }
+.plantings li { position: absolute; left: 25%; top: 64%; transform: translate(-50%, -32%); width: min(30%, 19rem); }
+.plantings li:nth-child(2) { left: 75%; }
+.plantings li:nth-child(3) { left: 50%; top: 81%; }
+.plantings a {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  position: relative; width: fit-content; max-width: 100%; margin: auto;
+  color: #432812; text-decoration: none; padding: .3rem;
+}
+.plantings a::before {
+  pointer-events: none;
+  content: ''; position: absolute; inset: 0 -45% -30%; z-index: -1;
+  background: radial-gradient(ellipse at 50% 58%, #fff7db 8%, #fff0cbde 28%, transparent 69%);
+}
+.plantings strong {
+  font: normal clamp(1.2rem, 1.85vw, 1.75rem)/1.1 Georgia, serif;
+  letter-spacing: -.03em; text-wrap: balance;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.plantings span { font: .86rem/1.4 var(--sans); margin-top: .35rem; }
+.plantings a:is(:hover,:focus-visible) strong { text-decoration: underline; }
+.lantern { width: clamp(2rem, 4.7svh, 3.75rem); margin-bottom: .25rem; filter: drop-shadow(0 0 10px #ffe280); }
+.plantings a::after {
+  content: ''; position: absolute; z-index: -1; top: 23%; left: 50%; width: 11rem;
+  aspect-ratio: 1; background: radial-gradient(closest-side, #fff8bd, #ffb53375, transparent);
+  transform: translate(-50%,-50%) scale(.7); transition: transform .4s; pointer-events: none;
+}
+.plantings a:is(:hover,:focus-visible)::after { transform: translate(-50%,-50%) scale(1.3); }
+.to-list {
+  position: absolute; bottom: 2.8%; right: 6%;
+  color: var(--ink); font: .94rem var(--sans); padding: .5rem;
+}
+#projects-index {
+  margin: 0; width: 100%; max-width: none; min-height: 65svh;
+  padding: 4rem max(7%, (100% - 39rem) / 2) 8rem;
+  background: var(--paper);
+}
+#projects-index h3 { margin: 0; font-size: 1.5rem; }
+#projects-index .index { margin: 1.8rem 0; }
+#projects-index .index a { padding: 1.35rem 0; }
+#projects-index .index p { font-size: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#projects-index .index a:hover h3 { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .clearing { animation: enter-clearing .8s ease-out; }
+  .plantings { animation: illuminate .9s ease-out; }
+}
+@keyframes enter-clearing {
+  from { opacity: .12; transform: translateY(1.3rem); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes illuminate {
+  0%, 35% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@media (max-aspect-ratio: 10/11), (max-width: 650px) {
+  .clearing::after { background-size: auto 74%; background-position: 50% 55%; }
+  .clearing h1 { inset: max(4.65rem, 10%) 0 auto; text-align: center; font-size: 2rem; }
+  .clearing::before { background: radial-gradient(ellipse 50% 5% at 50% 72%, #71381195, transparent); }
+  .plantings li { width: 46%; top: 64%; }
+  .plantings li:nth-child(3) { top: 80%; }
+  .plantings span { font-size: .74rem; }
+  .plantings strong { font-size: clamp(1rem, 4.9vw, 1.3rem); }
+  .to-list { right: 50%; transform: translateX(50%); bottom: 1.3%; font-size: .85rem; }
+}
+.walk:not(:has(.oak[data-ready])) { height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .walk { height: auto; }
+  .oak, .plantings a::after { transition: none; }
+}

@@ -1,13 +1,15 @@
 ---
 id: project-tree
 title: Explore projects around a Three.js tree
-status: pending
+status: completed
 complexity: medium
 mode: confirm
 depends_on:
   - public-projects
 intent: portfolio
 created: 2026-12-13T21:23:02.115Z
+run_id: run-portfolio-plan-003
+completed_at: 2026-12-13T21:34:45.161Z
 ---
 
 # Explore projects around a Three.js tree
@@ -18,9 +20,9 @@ Place published work around a single warm, illustrated three-dimensional tree. U
 
 ## Acceptance Criteria
 
-- [ ] Render a dimensional tree with a readable project overview and scroll movement.
-- [ ] Open a real project and keep draft entries private.
-- [ ] Verify small screens, keyboard access, reduced motion and a no-WebGL fallback.
+- [x] Render a dimensional tree with a readable project overview and scroll movement.
+- [x] Open a real project and keep draft entries private.
+- [x] Verify small screens, keyboard access, reduced motion and a no-WebGL fallback.
 
 ## Technical Notes
 

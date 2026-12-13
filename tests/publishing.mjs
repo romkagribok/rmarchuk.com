@@ -126,4 +126,18 @@ export async function verifyPublishing(base, restart) {
   assert.doesNotMatch(await page('/'), /New version/)
   await page(url, 404)
   await page(url + '/diagram', 404)
+
+  // The three foreground links are a shortcut. The full list remains in the HTML.
+  for (let number = 1; number <= 4; number++) {
+    await write('/api/projects', {
+      ...project, title: 'Work ' + number, slug: 'work-' + number, _status: 'published',
+    })
+  }
+  const overview = await page('/projects')
+  const [foreground, index] = overview.split('id="projects-index"')
+  assert.equal(foreground.match(/href="\/projects\/work-\d"/g)?.length, 3)
+  assert.doesNotMatch(foreground, /Preview ·/)
+  for (let number = 1; number <= 4; number++) {
+    assert.ok(index.includes('href="/projects/work-' + number + '"'))
+  }
 }
