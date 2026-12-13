@@ -1,20 +1,7 @@
-import {
-  AdditiveBlending,
-  BufferGeometry,
-  Float32BufferAttribute,
-  Mesh,
-  OrthographicCamera,
-  Points,
-  PointsMaterial,
-  Scene,
-  WebGLRenderer,
-  Vector3,
-  Sprite,
-} from 'three'
+import { Mesh, OrthographicCamera, Scene, WebGLRenderer, Vector3, Sprite } from 'three'
 import { makeOak } from './geometry'
 import { makePendant } from './pendant'
 import { turnOak } from './turn'
-import { woodland } from './woodland'
 
 export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true })
@@ -29,28 +16,7 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     return { ...pendant, link, caption, screen: new Vector3(), behind: false, half: 0, tall: 0 }
   })
   const byDepth = [...lanterns]
-  let forest: ReturnType<typeof woodland> | undefined
   scene.add(oak)
-
-  const lights = new BufferGeometry()
-  const sparks = new Float32Array(3 * 74)
-  for (let i = 0; i < sparks.length; i += 3) {
-    sparks[i] = Math.sin(i * 7.7) * 5
-    sparks[i + 1] = 1.8 + Math.cos(i * 3.2) * 1.66
-    sparks[i + 2] = Math.sin(i * 4.34) * 3
-  }
-  lights.setAttribute('position', new Float32BufferAttribute(sparks, 3))
-  const fireflies = new Points(
-    lights,
-    new PointsMaterial({
-      color: 0xffd767,
-      size: 2.8,
-      transparent: true,
-      blending: AdditiveBlending,
-      depthWrite: false,
-    }),
-  )
-  scene.add(fireflies)
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const events = new AbortController()
@@ -114,16 +80,13 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     progress += (scroll - progress) * ease
     x += (horizontal - x) * ease
     y += (vertical - y) * ease
-    const angle = motion.matches ? 0 : (progress - 0.4) * (compact ? 0.32 : 0.61) + x * 0.13
+    const angle = motion.matches ? 0 : progress * (compact ? 0.22 : 0.38) + x * 0.13
     const focus = (compact ? 3.32 : 3.24) + progress * 0.08
     camera.position.set(Math.sin(angle) * 18, focus + 3.1 + progress * 1.9 + y * 0.55, Math.cos(angle) * 18)
     camera.lookAt(0, focus, 0)
     camera.zoom = 1 + progress * (compact ? 0.025 : 0.04)
     camera.updateProjectionMatrix()
     oak.rotation.y = turn.advance(ease)
-    fireflies.rotation.y = progress * 0.52 + x * 0.08
-    fireflies.position.y = progress * 0.19 + y * 0.1
-    if (forest) forest.offset.x = 0.031 + angle * 0.06
     lanterns.forEach(({ pivot, glow, link }, i) => {
       const selected = link.matches(':hover, :focus-visible')
       const swing = (horizontal - x) * 0.05 + (scroll - progress) * 0.12
@@ -153,13 +116,7 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (!w || !h) return
-    const portrait = w / h < 0.92
-    if (!forest || compact !== portrait) {
-      forest?.dispose()
-      forest = woodland(portrait)
-      scene.background = forest
-    }
-    compact = portrait
+    compact = w / h <= 0.92
     const half = compact ? 7.48 : Math.max(5.52, (6.12 * h) / w)
     camera.top = half
     camera.bottom = -half
@@ -214,13 +171,12 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     observer.disconnect()
     visibility.disconnect()
     cancelAnimationFrame(frame)
-    forest?.dispose()
     scene.traverse((obj) => {
       if (obj instanceof Sprite) {
         obj.material.map?.dispose()
         obj.material.dispose()
       }
-      if (obj instanceof Mesh || obj instanceof Points) {
+      if (obj instanceof Mesh) {
         obj.geometry.dispose()
         obj.material.dispose()
       }

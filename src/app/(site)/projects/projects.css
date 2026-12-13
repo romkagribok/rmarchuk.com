@@ -2,30 +2,28 @@ body:has(.grove) header {
   position: absolute; inset: 0 0 auto;
   background: linear-gradient(#f9f5decd, transparent);
 }
-.grove { overflow: clip; --print-height: clamp(31rem, 55.56vw, 100svh); }
+.grove { overflow: clip; }
 .clearing {
   position: relative; isolation: isolate;
-  height: max(100svh, 36rem);
-  background: #d6dfbf url('/project-oak.webp') center/100% 100% no-repeat;
+  height: var(--clearing-height);
+  background: var(--forest);
 }
-/* The first 18% of the print overlaps the grass at the foot of the oak.
-   Anchor it to the same ground line for WebGL and the static scene. */
+/* The path and shadow are one print. The roots sit 150 units down its
+   1100-unit viewBox, including on the taller portrait composition. */
 .trail {
-  position: absolute; top: 100%; left: 0; width: 100%; height: var(--print-height);
-  transform: translateY(-18%); pointer-events: none; z-index: -1;
-  background: url('/forest-floor.svg') center / 100% 100% no-repeat;
-}
-.trail-bend { display: none; }
-@media (max-aspect-ratio: 23/25) {
-  .trail-bend {
-    display: block; position: absolute; bottom: 97%; width: 100%;
-    height: calc(max(24svh, 8.64rem) - 15%);
-  }
+  position: absolute; top: var(--trail-top); left: 50%; width: var(--trail-width);
+  height: var(--trail-height); transform: translateX(-50%); pointer-events: none;
+  z-index: -3; background: url('/forest-floor.svg') center / 100% 100% no-repeat;
 }
 .trail-fox {
-  position: absolute; left: 63%; top: 32.5%; width: 29.17%;
-  height: 33.75%;
+  position: absolute; left: 63%; top: 50.91%; width: 29.17%; height: 24.55%;
 }
+/* The still and interactive oak have transparent backgrounds. */
+.clearing::before {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: var(--oak-still) center / 100% 100% no-repeat;
+}
+.clearing:has(.oak[data-ready])::before { visibility: hidden; }
 .oak {
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: -2; opacity: 0;
@@ -72,12 +70,11 @@ body:has(.grove) header {
 .plantings a:focus-visible { outline: 2px solid #fff4bb; border-radius: 40%; }
 .to-list {
   position: absolute; bottom: 7.5%; right: 6%;
-  color: #fff7dc; font: .96rem var(--sans); padding: .5rem;
-  text-shadow: 0 1px 2px #0a1f16, 0 0 6px #0a1f16, 0 0 12px #0a1f16;
+  color: #352c1f; font: .96rem var(--sans); padding: .5rem;
+  text-shadow: 0 0 4px #fff5d5, 0 0 9px #fff5d5, 0 1px 2px #fff5d5;
 }
-.to-list:hover { color: white; }
+.to-list:hover { color: var(--ochre); }
 @media (max-aspect-ratio: 23/25) {
-  .clearing { background-image: url('/project-oak-mobile.webp'); }
   .clearing h1 { inset: max(4.65rem, 10%) 0 auto; text-align: center; font-size: 2rem; }
   .plantings a { --lamp-size: max(6.68svh,2.4rem); }
   .plantings li:nth-child(1) a { left: 23.52%; top: 63.9%; }
@@ -89,8 +86,8 @@ body:has(.grove) header {
 }
 #projects-index {
   margin: 0 0 0 13%; width: 42%; max-width: 38rem;
-  min-height: calc(var(--print-height) * .82);
-  padding: calc(var(--print-height) * .21) 0 5rem;
+  min-height: calc(var(--trail-height) - var(--trail-overlap));
+  padding: calc(var(--trail-height) * .556 - var(--trail-overlap)) 0 5rem;
   --rule: #9b803c59;
 }
 #projects-index h2 { font-size: clamp(2rem, 3.5vw, 3.25rem); font-style: italic; }
@@ -104,12 +101,10 @@ body:has(.grove) header {
 }
 #projects-index .index a:hover h3 { color: var(--ochre); }
 @media (max-width: 760px) {
-  .grove { --print-height: clamp(20rem, 75vw, 31rem); }
-  .trail { width: 116%; left: -8%; }
-  .trail-fox { top: 24%; left: 60%; width: 33%; height: 42%; }
+  .trail-fox { top: 44.73%; left: 60%; width: 33%; height: 30.55%; }
   #projects-index {
     width: 84%; margin-inline: auto; min-height: 0;
-    padding: calc(var(--print-height) * .47) 0 4rem;
+    padding: calc(var(--trail-height) * .745 - var(--trail-overlap)) 0 4rem;
   }
   #projects-index h2 { font-size: clamp(2.1rem, 7vw, 2.65rem); }
   #projects-index .index { margin: 1.65rem 0; }
@@ -118,8 +113,6 @@ body:has(.grove) header {
   .fox-visitor { animation: approach-fox 7s ease-in-out infinite; }
   .fox-wings { transform-origin: 82px 51px; animation: flutter .64s ease-in-out infinite alternate; }
   .fox-ear { transform-origin: 207px 56px; animation: listen 8s ease-in-out infinite; }
-  .clearing { animation: enter-clearing .8s ease-out; }
-  .plantings { animation: illuminate .9s ease-out; }
 }
 @keyframes approach-fox {
   0%, 100% { transform: translate(-5px, 3px) rotate(-6deg); }
@@ -131,14 +124,6 @@ body:has(.grove) header {
   0%, 62%, 68%, 100% { transform: rotate(0); }
   64% { transform: rotate(15deg); }
 }
-@keyframes enter-clearing {
-  from { opacity: .12; transform: translateY(1.3rem); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes illuminate {
-  0%, 35% { opacity: 0; }
-  100% { opacity: 1; }
-}
 .turn, .reset-view { display: none; }
 .oak[data-ready] ~ .turn {
   display: block; position: absolute; inset: 0; cursor: grab;
@@ -149,9 +134,9 @@ body:has(.grove) header {
 .oak[data-ready] ~ .reset-view:not([hidden]) {
   display: block; position: absolute; left: 6%; bottom: 7.5%;
   min-height: 44px; padding: .5rem; cursor: pointer;
-  background: none; border: 0; color: #fff7dc; font: .92rem var(--sans);
+  background: none; border: 0; color: #352c1f; font: .92rem var(--sans);
   text-decoration: underline; text-underline-offset: .28em;
-  text-shadow: 0 1px 2px #0a1f16, 0 0 6px #0a1f16, 0 0 12px #0a1f16;
+  text-shadow: 0 0 4px #fff5d5, 0 0 9px #fff5d5, 0 1px 2px #fff5d5;
 }
 .plantings a[data-covered]:not(:focus-visible) { opacity: 0; pointer-events: none; }
 @media (max-aspect-ratio: 23/25) {

@@ -134,6 +134,15 @@ intents:
           - forest-journey
         run_id: run-portfolio-plan-006
         completed_at: 2026-12-13T22:29:58.919Z
+      - id: ink-clearing
+        title: Unify the forest illustration and smooth the arrival
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - woodland-trail
+        run_id: run-portfolio-plan-007
+        completed_at: 2026-12-13T22:38:46.715Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -233,3 +242,11 @@ runs:
           mode: confirm
       started: 2026-12-13T22:23:07.033Z
       completed: 2026-12-13T22:29:58.919Z
+    - id: run-portfolio-plan-007
+      scope: single
+      work_items:
+        - id: ink-clearing
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T22:34:42.724Z
+      completed: 2026-12-13T22:38:46.715Z

@@ -70,6 +70,31 @@
 }
 .valley:not(.inside, .dormant) .scene { height: auto; }
 
+/* The same paper, path and transparent oak frame the return journey. */
+.grove, .valley {
+  --clearing-height: max(100svh, 36rem);
+  --oak-base: calc(var(--clearing-height) * .79);
+  --oak-still: url('/project-oak.webp');
+  --forest: #eee7c8 url('/woodland.svg') center top / 100% 100% no-repeat;
+  --trail-width: 100%;
+  --trail-height: clamp(43rem, 76.4vw, max(43rem, 137.5svh));
+  --trail-top: calc(var(--oak-base) - var(--trail-height) * 150 / 1100);
+  --trail-overlap: calc(var(--clearing-height) - var(--trail-top));
+}
+@media (max-aspect-ratio: 23/25) {
+  .grove, .valley {
+    --oak-base: calc(var(--clearing-height) * .72);
+    --oak-still: url('/project-oak-mobile.webp');
+    --forest: #eee7c8 url('/woodland.svg') center top / 100% 91% no-repeat;
+    --trail-height: max(75svh, 72vw);
+  }
+}
+@media (max-width: 760px) {
+  .grove, .valley {
+    --trail-width: 116%;
+    --trail-height: max(30rem, 75svh, 103vw);
+  }
+}
 .valley.dormant, .threshold { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .valley[data-journey] {
@@ -83,7 +108,14 @@
   }
   .valley[data-journey="out"] { --direction: reverse; background: #142e24; }
   body:has([data-journey="in"]) .walk { background: #142e24; }
-  body:has([data-journey="in"]) header { animation: return-type 1450ms both; }
+  body:has([data-journey="in"]) :is(header, .plantings, .clearing h1, .to-list) {
+    animation: return-type 1450ms both;
+  }
+  body:has([data-journey="in"]) .clearing::before,
+  body:has([data-journey="in"]) .oak {
+    transform-origin: center var(--oak-base);
+    animation: approach-oak 1450ms both;
+  }
   .valley[data-journey="out"]::before, body:has([data-journey="in"]) .clearing {
     mask-image: radial-gradient(ellipse closest-side, black 45%, transparent 100%);
     mask-position: center;
@@ -115,7 +147,9 @@
   }
   .valley[data-journey="out"]::before {
     content: ''; position: absolute; inset: 0;
-    background: #284332 url('/project-oak.webp') center / 100% 100% no-repeat;
+    background: var(--oak-still) center top / 100% var(--clearing-height) no-repeat,
+      url('/forest-floor.svg') center var(--trail-top) / var(--trail-width) var(--trail-height) no-repeat,
+      var(--forest);
     animation: enter-wood var(--crossing);
   }
   body:has([data-journey="in"]) .clearing { animation: enter-wood 1450ms linear both; }
@@ -123,7 +157,6 @@
 }
 @media (max-aspect-ratio: 23/25) {
   .valley[data-journey] .art { transform-origin: 18% 85%; }
-  .valley[data-journey="out"]::before { background-image: url('/project-oak-mobile.webp'); }
 }
 @keyframes through-valley {
   0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.55,0,.83,.52); }
@@ -144,11 +177,16 @@
   54% { opacity: 1; transform: scale(-1.45,1.45); }
   94%, 100% { opacity: 0; transform: scale(-5,5); }
 }
+/* Only the tree advances. Scaling the whole page exposes its rectangular
+   edges just before the woodland shadows clear. */
+@keyframes approach-oak {
+  0%, 39% { transform: scale(.8); }
+  94%, 100% { transform: none; }
+}
 @keyframes enter-wood {
-  0%, 44% { transform: scale(.76); opacity: 0; mask-size: 86% 86%; }
-  59% { opacity: 1; mask-size: 100% 100%; animation-timing-function: ease-out; }
-  78% { transform: scale(1); mask-size: 100% 100%; }
-  100% { transform: none; opacity: 1; mask-size: 325% 325%; }
+  0%, 39% { opacity: 0; mask-size: 70% 70%; }
+  59% { opacity: 1; mask-size: 114% 114%; }
+  94%, 100% { opacity: 1; mask-size: 340% 340%; }
 }
 @keyframes return-type {
   0%, 65% { opacity: 0; }

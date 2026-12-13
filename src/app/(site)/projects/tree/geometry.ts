@@ -20,7 +20,6 @@ export function makeOak() {
   let seed = 837
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const jitter = () => random() * 2 - 1
-  const pick = <T>(values: T[]) => values[Math.floor(random() * values.length)]
   const positions: number[] = []
   const colors: number[] = []
   const ink = new Color('#2a2019')
@@ -234,52 +233,6 @@ export function makeOak() {
     return curve
   })
   spray(trunk.getPointAt(1), 1.08)
-
-  const grass = ['#213a29', '#385236', '#5f773b', '#a0a955', '#c6be6e'].map((c) => new Color(c))
-  for (let i = 0; i < 2900; i++) {
-    const theta = random() * tau
-    const distance = 0.65 + random() * 4.75
-    const x = distance * Math.cos(theta),
-      z = distance * Math.sin(theta) * 0.69
-    const h = (0.035 + random() ** 3 * 0.29) * (1 - distance * 0.1)
-    const p = new Vector3(x, -0.045 - distance ** 2 * 0.01, z)
-    const blade = pick(grass)
-    triangle(
-      p,
-      p.clone().add(new Vector3(0.02, 0, 0.017)),
-      p.clone().add(new Vector3(jitter() * 0.14, h, 0)),
-      blade,
-    )
-  }
-  // Little amber and russet caps cluster along the exposed roots.
-  const russet = new Color('#a9411d')
-  const cream = new Color('#ffe4a6')
-  function mushroom(x: number, z: number, h: number) {
-    const stem = new Vector3(x, -0.04, z)
-    const crown = new Vector3(x + h * 0.13, h, z)
-    const edge = (a: number) =>
-      crown.clone().add(new Vector3(Math.cos(a) * h * 0.46, -h * 0.36, Math.sin(a) * h * 0.46))
-    const stalk = (a: number) =>
-      stem.clone().add(new Vector3(Math.cos(a) * h * 0.1, 0, Math.sin(a) * h * 0.1))
-    for (let j = 0; j < 10; j++) {
-      const a = (j * tau) / 10,
-        b = ((j + 1) * tau) / 10
-      const shade = 0.68 + 0.32 * Math.sin(a)
-      triangle(stalk(a), stalk(b), crown, cream.clone().multiplyScalar(shade))
-      triangle(crown, edge(a), edge(b), russet.clone().lerp(pale, 0.15 * (1 - Math.cos(a))))
-      triangle(edge(a), edge(b), crown.clone().add(new Vector3(0, -h * 0.42, 0)), cream)
-    }
-  }
-  for (const [x, z] of [
-    [-1.55, 1.06],
-    [1.35, 1.25],
-    [2.2, -0.54],
-    [-0.87, 2.07],
-  ]) {
-    mushroom(x, z, 0.34)
-    mushroom(x + 0.18, z + 0.14, 0.21)
-    mushroom(x - 0.22, z + 0.06, 0.16)
-  }
 
   // A foreshortened bough reaches out in front of the trunk. All three
   // suspension points come from the curves used to sweep the wood.
