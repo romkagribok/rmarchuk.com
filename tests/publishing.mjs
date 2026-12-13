@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict'
+import { randomBytes } from 'node:crypto'
+import sharp from 'sharp'
+
+export async function verifyPublishing(base, restart) {
+  let token
+  async function request(path, { method = 'GET', body, anonymous = false } = {}) {
+    const headers = {}
+    if (!anonymous && token) headers.Authorization = 'JWT ' + token
+    if (body && !(body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json'
+      body = JSON.stringify(body)
+    }
+    return fetch(base + path, { headers, method, body })
+  }
+
+  async function write(path, body, method = 'POST') {
+    const response = await request(path, { method, body })
+    const result = await response.json()
+    assert.ok(response.ok, path + ' ' + response.status + ' ' + JSON.stringify(result.errors))
+    return result
+  }
+
+  async function page(path, status = 200) {
+    const response = await request(path, { anonymous: true })
+    assert.equal(response.status, status, path)
+    return response.text()
+  }
+
+  async function upload(color) {
+    const bytes = await sharp({ create: { width: 640, height: 360, channels: 3, background: color } }).png().toBuffer()
+    const data = new FormData()
+    data.set('file', new Blob([bytes], { type: 'image/png' }), color + '.png')
+    data.set('_payload', JSON.stringify({ alt: color + ' architecture' }))
+    const { doc } = await write('/api/diagrams', data)
+    await page('/api/diagrams/file/' + doc.filename, 403)
+    return { id: doc.id, bytes }
+  }
+
+  const credentials = { email: 'owner@example.test', password: randomBytes(24).toString('hex') }
+  await write('/api/users/first-register', credentials)
+  const login = await write('/api/users/login', credentials)
+  token = login.token
+  assert.ok(token)
+  for (const path of ['/api/users', '/api/users/first-register', '/api/projects', '/api/diagrams']) {
+    const response = await request(path, { anonymous: true, method: 'POST', body: credentials })
+    assert.equal(response.status, 403, path)
+  }
+  await page('/api/projects?draft=true', 403)
+  const slug = 'example-project'
+  const url = '/projects/' + slug
+  const { doc } = await write('/api/projects?draft=true', { title: 'First draft', slug, _status: 'draft' })
+  const api = '/api/projects/' + doc.id
+  const publish = (data) => write(api, { ...data, _status: 'published' }, 'PATCH')
+  const save = (data) => write(api + '?draft=true', { ...data, _status: 'draft' }, 'PATCH')
+  async function invalid(data) {
+    const response = await request(api, { method: 'PATCH', body: { ...data, _status: 'published' } })
+    assert.equal(response.status, 400, 'invalid project should fail validation')
+  }
+  const denied = await request(api, { anonymous: true, method: 'PATCH', body: { title: 'Unwanted edit' } })
+  assert.equal(denied.status, 403)
+  await page(api + '?draft=true', 403)
+  await page(url, 404)
+  await page(url + '/diagram', 404)
+  assert.doesNotMatch(await page('/projects'), /First draft/)
+
+  const first = await upload('teal')
+  const second = await upload('gold')
+  const node = { version: 1, direction: 'ltr', format: '', indent: 0 }
+  const article = {
+    root: { ...node, type: 'root', children: [
+      { ...node, type: 'paragraph', children: [
+        { type: 'text', version: 1, text: 'A design tradeoff', format: 0, detail: 0, mode: 'normal', style: '' },
+      ] },
+    ] },
+  }
+  const project = {
+    title: 'Example project', slug, description: 'A small test.', diagram: first.id,
+    engineeringDecisions: article, demoType: 'none',
+  }
+  await invalid({ ...project, slug: 'bad slug' })
+  await invalid({ ...project, diagram: null })
+  await invalid({ ...project, description: '' })
+  await invalid({ ...project, engineeringDecisions: null })
+  await invalid({ ...project, engineeringDecisions: { root: { ...article.root, children: [] } } })
+  await invalid({ ...project, demoType: 'app', demoURL: 'javascript:alert(1)' })
+  await invalid({ ...project, demoType: 'video', demoURL: '' })
+  await invalid({ ...project, repositoryURL: 'javascript:alert(1)' })
+  await publish(project)
+  await restart()
+  assert.match(await page('/projects'), /Example project/)
+  const detail = await page(url)
+  assert.match(detail, /A design tradeoff/)
+  assert.match(detail, /teal architecture/)
+  assert.doesNotMatch(detail, /<video|Open app|Watch recording|View source/)
+  const image = async () => Buffer.from(await (await fetch(base + url + '/diagram')).arrayBuffer())
+  assert.deepEqual(await image(), first.bytes)
+
+  await save({ ...project, title: 'Private revision', diagram: second.id })
+  assert.doesNotMatch(await page('/projects'), /Private revision/)
+  assert.doesNotMatch(await page(url), /Private revision|gold architecture/)
+  assert.deepEqual(await image(), first.bytes)
+
+  await publish({
+    ...project, title: 'New version', diagram: second.id, demoType: 'video',
+    demoURL: 'https://example.test/video.mp4', repositoryURL: 'https://example.test/code',
+  })
+  assert.match(await page('/projects'), /New version/)
+  const videoPage = await page(url)
+  assert.match(videoPage, /<video[^>]*video.mp4/)
+  assert.match(videoPage, /View source/)
+  assert.deepEqual(await image(), second.bytes)
+  await publish({ demoType: 'video', demoURL: 'https://example.test/watch' })
+  assert.match(await page(url), /Watch recording/)
+  await publish({ demoType: 'app', demoURL: 'https://example.test/app' })
+  assert.match(await page(url), /Open app/)
+
+  await publish({ demoType: 'none' })
+  assert.doesNotMatch(await page(url), /<video|Open app|Watch recording/)
+  await write(api, { _status: 'draft' }, 'PATCH')
+  assert.doesNotMatch(await page('/projects'), /New version/)
+  await page(url, 404)
+  await page(url + '/diagram', 404)
+}

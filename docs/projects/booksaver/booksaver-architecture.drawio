@@ -1,0 +1,168 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="booksaver-overview" name="Price monitoring">
+    <mxGraphModel dx="760" dy="943" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="760" pageHeight="943" math="0" shadow="0" background="#FCF9F1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="1-title" parent="1" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=41;fontStyle=1;fontFamily=Georgia;fontColor=#253C36;resizable=1;connectable=0;" value="BookSaver">
+          <mxGeometry x="24" y="18" width="430" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="1-kicker" parent="1" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=right;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=15;fontStyle=1;fontFamily=Arial;fontColor=#225D52;resizable=1;connectable=0;" value="SYSTEM ARCHITECTURE">
+          <mxGeometry x="410" y="32" width="325" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="1-intro" parent="1" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=20;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="Price monitoring for refundable hotel stays and car rentals">
+          <mxGeometry x="25" y="76" width="710" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="schedule" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.4;fillColor=#F8F3E5;strokeColor=#BEB49B;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="24" y="130" width="342" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="schedule-icon" parent="schedule" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJub25lIiBzdHJva2U9IiM5NDUzMjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjgiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJNMTIgNnY2bDQgMiIvPjwvc3ZnPg==;" value="">
+          <mxGeometry x="18" y="17" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="schedule-title" parent="schedule" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#253C36;resizable=1;connectable=0;" value="Scheduler">
+          <mxGeometry x="55" y="12" width="261" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="schedule-body" parent="schedule" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=17;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="Three daily checks by default">
+          <mxGeometry x="19" y="48" width="310" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="manual" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.4;fillColor=#F8F3E5;strokeColor=#BEB49B;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="394" y="130" width="342" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-icon" parent="manual" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJub25lIiBzdHJva2U9IiM5NDUzMjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjgiPjxwYXRoIGQ9Ik0yMSAxM2E1IDUgMCAwIDEtNSA1SDlsLTUgM3YtNWE1IDUgMCAwIDEtMi00VjhhNSA1IDAgMCAxIDUtNWg5YTUgNSAwIDAgMSA1IDVaIE03IDhoOU03IDEyaDYiLz48L3N2Zz4=;" value="">
+          <mxGeometry x="18" y="17" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-title" parent="manual" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#253C36;resizable=1;connectable=0;" value="Telegram bot">
+          <mxGeometry x="55" y="12" width="261" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-body" parent="manual" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=17;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="Run a check with /checknow">
+          <mxGeometry x="19" y="48" width="310" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="agent" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=32;strokeWidth=1.4;fillColor=#E4EEE6;strokeColor=#8FAEA0;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="24" y="275" width="398" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="agent-tag" parent="agent" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=center;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=15;fontStyle=1;fontFamily=Arial;fontColor=#225D52;resizable=1;connectable=0;" value="SELF-HOSTED PYTHON AGENT">
+          <mxGeometry x="65" y="10" width="268" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="sync" parent="agent" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.4;fillColor=#FFFEFA;strokeColor=#9BB4A8;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="20" y="53" width="358" height="137" as="geometry" />
+        </mxCell>
+        <mxCell id="sync-no" parent="sync" vertex="1" style="shape=ellipse;align=center;verticalAlign=middle;strokeColor=none;fillColor=#225D52;fontColor=#FFFFFF;fontFamily=Arial;fontSize=16;fontStyle=1;" value="1">
+          <mxGeometry x="18" y="17" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="sync-title" parent="sync" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=21;fontStyle=1;fontFamily=Arial;fontColor=#253C36;resizable=1;connectable=0;" value="Sync reservations">
+          <mxGeometry x="61" y="14" width="292" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="sync-body" parent="sync" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=17;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="Use the traveler’s saved session to&#10;find upcoming reservations that&#10;still allow free cancellation.">
+          <mxGeometry x="20" y="56" width="322" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="search" parent="agent" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.4;fillColor=#FFFEFA;strokeColor=#9BB4A8;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="20" y="237" width="358" height="183" as="geometry" />
+        </mxCell>
+        <mxCell id="search-no" parent="search" vertex="1" style="shape=ellipse;align=center;verticalAlign=middle;strokeColor=none;fillColor=#225D52;fontColor=#FFFFFF;fontFamily=Arial;fontSize=16;fontStyle=1;" value="2">
+          <mxGeometry x="18" y="17" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="search-title" parent="search" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=21;fontStyle=1;fontFamily=Arial;fontColor=#253C36;resizable=1;connectable=0;" value="Check live prices">
+          <mxGeometry x="61" y="14" width="292" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="search-body" parent="search" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=17;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="Browser Use opens a fresh local&#10;Chromium session for each booking.&#10;Python repeats the original search,&#10;asks Jev to help match offers and&#10;parses each total from the page.">
+          <mxGeometry x="20" y="56" width="322" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="compare" parent="agent" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.4;fillColor=#FFFEFA;strokeColor=#9BB4A8;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="20" y="468" width="358" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="compare-no" parent="compare" vertex="1" style="shape=ellipse;align=center;verticalAlign=middle;strokeColor=none;fillColor=#225D52;fontColor=#FFFFFF;fontFamily=Arial;fontSize=16;fontStyle=1;" value="3">
+          <mxGeometry x="18" y="17" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="compare-title" parent="compare" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=21;fontStyle=1;fontFamily=Arial;fontColor=#253C36;resizable=1;connectable=0;" value="Verify savings">
+          <mxGeometry x="61" y="14" width="292" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="compare-body" parent="compare" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=17;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="Match dates, room or car class and&#10;cancellation terms. An equivalent&#10;offer must save at least 5 units of&#10;the original currency to trigger an alert.">
+          <mxGeometry x="20" y="56" width="322" height="81" as="geometry" />
+        </mxCell>
+        <mxCell id="data" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.4;fillColor=#FFFEF9;strokeColor=#BBBAAC;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="480" y="328" width="256" height="137" as="geometry" />
+        </mxCell>
+        <mxCell id="data-icon" parent="data" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVENTIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjgiPjxlbGxpcHNlIGN4PSIxMiIgY3k9IjUiIHJ4PSI4IiByeT0iMyIvPjxwYXRoIGQ9Ik00IDV2MTRhOCAzIDAgMCAwIDE2IDBWNU00IDEyYTggMyAwIDAgMCAxNiAwIi8+PC9zdmc+;" value="">
+          <mxGeometry x="17" y="17" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="data-title" parent="data" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#253C36;resizable=1;connectable=0;" value="Local storage">
+          <mxGeometry x="52" y="12" width="202" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="data-body" parent="data" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=17;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="SQLite stores schedules,&#10;bookings and price history.&#10;Browser sessions are&#10;encrypted per user.">
+          <mxGeometry x="18" y="49" width="225" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="booking" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.4;fillColor=#FFFEF9;strokeColor=#BBBAAC;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="480" y="488" width="256" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-icon" parent="booking" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVENTIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjgiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkuNSIvPjxlbGxpcHNlIGN4PSIxMiIgY3k9IjEyIiByeD0iNC4yIiByeT0iOS41Ii8+PHBhdGggZD0iTTMgMTJoMTgiLz48L3N2Zz4=;" value="">
+          <mxGeometry x="17" y="17" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-title" parent="booking" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#253C36;resizable=1;connectable=0;" value="Booking.com">
+          <mxGeometry x="52" y="12" width="202" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="booking-body" parent="booking" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=17;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="Reservations, live prices&#10;and cancellation terms.">
+          <mxGeometry x="18" y="49" width="225" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="jev" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.4;fillColor=#FFFEF9;strokeColor=#BBBAAC;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="480" y="620" width="256" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="jev-icon" parent="jev" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMjVENTIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjgiPjxwYXRoIGQ9Im0xMiAyIDEwIDUtMTAgNUwyIDdaTTIgMTJsMTAgNSAxMC01TTIgMTdsMTAgNSAxMC01Ii8+PC9zdmc+;" value="">
+          <mxGeometry x="17" y="17" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="jev-title" parent="jev" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#253C36;resizable=1;connectable=0;" value="TypeSafe Jev">
+          <mxGeometry x="52" y="12" width="202" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="jev-body" parent="jev" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=17;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="Helps identify rooms and&#10;compare rental car classes.">
+          <mxGeometry x="18" y="49" width="225" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="alert" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=20;strokeWidth=1.4;fillColor=#F9EAD4;strokeColor=#C89B67;html=1;container=1;collapsible=0;recursiveResize=0;" value="">
+          <mxGeometry x="480" y="743" width="256" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="alert-icon" parent="alert" vertex="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJub25lIiBzdHJva2U9IiM5NDUzMjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjgiPjxwYXRoIGQ9Ik0zIDE4YzUtNS0xLTEzIDktMTQgMTAgMSA0IDkgOSAxNFpNMTIgMnYyTTEwIDIxcTIgMiA0IDAiLz48L3N2Zz4=;" value="">
+          <mxGeometry x="17" y="17" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="alert-title" parent="alert" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=20;fontStyle=1;fontFamily=Arial;fontColor=#945322;resizable=1;connectable=0;" value="Savings alert">
+          <mxGeometry x="52" y="12" width="202" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="alert-body" parent="alert" vertex="1" style="text;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;fontSize=17;fontStyle=0;fontFamily=Arial;fontColor=#394941;resizable=1;connectable=0;" value="The traveler gets a price&#10;comparison via Telegram&#10;or email and decides&#10;whether to rebook.">
+          <mxGeometry x="18" y="49" width="225" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="scheduled-run" edge="1" parent="1" source="schedule" target="sync" style="edgeStyle=none;rounded=1;strokeWidth=2;strokeColor=#53716A;endArrow=block;endFill=1;endSize=6;startArrow=none;startSize=6;startFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.09;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="195" y="248" />
+              <mxPoint x="76.22" y="248" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-run" edge="1" parent="1" source="manual" target="sync" style="edgeStyle=none;rounded=1;strokeWidth=2;strokeColor=#53716A;endArrow=block;endFill=1;endSize=6;startArrow=none;startSize=6;startFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.91;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="565" y="248" />
+              <mxPoint x="369.78" y="248" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="persistence" edge="1" parent="1" source="sync" target="data" style="edgeStyle=none;rounded=1;strokeWidth=2;strokeColor=#53716A;endArrow=block;endFill=1;endSize=6;startArrow=block;startSize=6;startFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eligible" edge="1" parent="1" source="sync" target="search" style="edgeStyle=none;rounded=1;strokeWidth=2;strokeColor=#53716A;endArrow=block;endFill=1;endSize=6;startArrow=none;startSize=6;startFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="live-search" edge="1" parent="1" source="search" target="booking" style="edgeStyle=none;rounded=1;strokeWidth=2;strokeColor=#53716A;endArrow=block;endFill=1;endSize=6;startArrow=block;startSize=6;startFill=1;exitX=1;exitY=0.16666666666666666;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="model-choices" edge="1" parent="1" source="search" target="jev" style="edgeStyle=none;rounded=1;strokeWidth=2;strokeColor=#53716A;endArrow=block;endFill=1;endSize=6;startArrow=block;startSize=6;startFill=1;exitX=1;exitY=0.8852459016393442;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="offers" edge="1" parent="1" source="search" target="compare" style="edgeStyle=none;rounded=1;strokeWidth=2;strokeColor=#53716A;endArrow=block;endFill=1;endSize=6;startArrow=none;startSize=6;startFill=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="qualified" edge="1" parent="1" source="compare" target="alert" style="edgeStyle=none;rounded=1;strokeWidth=2;strokeColor=#945322;endArrow=block;endFill=1;endSize=6;startArrow=none;startSize=6;startFill=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

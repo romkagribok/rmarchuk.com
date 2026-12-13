@@ -1,3 +1,10 @@
 .DS_Store
 .vibe-wise/
 node_modules/
+
+.next/
+*.tsbuildinfo
+.local/
+.env
+.env.*
+next-env.d.ts

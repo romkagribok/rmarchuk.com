@@ -51,6 +51,51 @@ intents:
         mode: confirm
         run_id: run-www-redirect-001
         completed_at: 2026-12-10T01:42:24.707Z
+  - id: portfolio
+    title: Publish and maintain Roman’s portfolio
+    status: in_progress
+    work_items:
+      - id: app-foundation
+        title: Run the TypeScript portfolio locally
+        status: completed
+        complexity: medium
+        mode: confirm
+        run_id: run-portfolio-plan-001
+        completed_at: 2026-12-13T17:01:55.274Z
+      - id: private-cms
+        title: Provide local owner editing and persistent storage
+        status: completed
+        complexity: high
+        mode: confirm
+        depends_on:
+          - app-foundation
+        run_id: run-portfolio-plan-001
+        completed_at: 2026-12-13T17:01:55.274Z
+      - id: project-editor
+        title: Edit projects and diagrams in Payload
+        status: completed
+        complexity: high
+        mode: confirm
+        depends_on:
+          - private-cms
+        run_id: run-portfolio-plan-001
+        completed_at: 2026-12-13T17:01:55.274Z
+      - id: public-projects
+        title: Browse and publish individual projects
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - project-editor
+        run_id: run-portfolio-plan-001
+        completed_at: 2026-12-13T17:01:55.274Z
+      - id: remaining-sections
+        title: Add the remaining portfolio sections
+        status: pending
+        complexity: high
+        mode: confirm
+        depends_on:
+          - public-projects
 runs:
   active: []
   completed:
@@ -86,3 +131,20 @@ runs:
           mode: confirm
       started: 2026-12-10T01:41:36.995Z
       completed: 2026-12-10T01:42:24.707Z
+    - id: run-portfolio-plan-001
+      scope: batch
+      work_items:
+        - id: app-foundation
+          intent: portfolio
+          mode: confirm
+        - id: private-cms
+          intent: portfolio
+          mode: confirm
+        - id: project-editor
+          intent: portfolio
+          mode: confirm
+        - id: public-projects
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T16:51:12.895Z
+      completed: 2026-12-13T17:01:55.274Z
