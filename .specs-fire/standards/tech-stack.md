@@ -1,18 +1,24 @@
 # Tech Stack
 
-## Overview
+## Portfolio stack selected on 2026-12-13
 
-Not decided yet. The site's stack (static generator, framework or none) is an open decision for a
-later intent. Until then the site is plain static files.
+| Layer | Choice | Responsibility |
+|---|---|---|
+| Public site | Next.js App Router with TypeScript | Render public pages and keep layout and navigation in code |
+| Editing | Payload CMS in the same application | Give Roman a separate dashboard for managing content |
+| Database | PostgreSQL | Persist editorial data across application deployments |
 
-## Current
+The public site serves published content without visitor accounts. The owner signs in
+to edit content privately. See the [portfolio brief](../intents/portfolio/brief.md).
+
+## Intermediate public release
 
 | Layer | Choice |
 |---|---|
-| Content | Static HTML in `site/` |
-| Serving | `caddy:2.10-alpine` image's default static file server, one container |
+| Content | Next.js static export with reviewed project content in `deploy/public/` |
+| Serving | `caddy:2.10-alpine` with `deploy/Caddyfile`, one container |
 | Hosting | Owner's home server ([romkagribok/home-server](https://github.com/romkagribok/home-server)): Docker via Colima, shared Caddy, Cloudflare Tunnel |
-| Build | `docker build` on the server from `git archive` |
+| Build | `docker build` on the server from the public export only |
 | CI/CD | None |
 | Dev tooling | Node + `package.json`: `yaml` (exact version) for the FIRE scripts in `.specsmd/`; run `npm ci` once per clone |
 

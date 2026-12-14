@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+  <defs>
+    <path id="branch" d="M0 4Q122 31 277 141l-42-15 10 15-34-22 5 14-33-30 4 17-39-33 10 19-28-23 3 18-35-33 11 26-23-21-9 17-22-32-4 15-14-21-9 20L0 52Z"/>
+    <g id="fir">
+      <path d="M-40-50H84L70 178 77 343 71 347 86 524 89 649 144 746 300 800H-40Z"/>
+      <use href="#branch" transform="translate(37 -32) scale(1.55 1.35)"/>
+      <use href="#branch" transform="translate(62 61) rotate(8) scale(.93 1.12)"/>
+      <use href="#branch" transform="translate(55 177) rotate(-7) scale(1.17 .98)"/>
+      <use href="#branch" transform="translate(60 324) rotate(13) scale(.76 .86)"/>
+      <use href="#branch" transform="translate(47 478) rotate(-13) scale(.88 1.15)"/>
+    </g>
+  </defs>
+  <g fill="#203d30" opacity=".85">
+    <use href="#fir" transform="translate(228 -115) scale(.53 1.04)"/>
+    <use href="#fir" transform="translate(966 -68) scale(-.61 1.03)"/>
+  </g>
+  <g fill="#10291f">
+    <use href="#fir" transform="translate(24 -16) scale(1.11 1.09)"/>
+    <use href="#fir" transform="translate(1209 -130) scale(-1.44 1.28)"/>
+  </g>
+</svg>

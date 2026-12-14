@@ -1,0 +1,12 @@
+:80 {
+	root * /srv
+	encode zstd gzip
+	@trailing path_regexp slash ^(/[a-z0-9-]+(/[a-z0-9-]+)*)/$
+	redir @trailing {re.slash.1} 308
+	try_files {path}.html {path}
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}

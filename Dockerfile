@@ -1,3 +1,4 @@
-# The image's default Caddyfile serves /usr/share/caddy on :80.
+# Use the export directory printed by npm run build:public as the context.
 FROM caddy:2.10-alpine
-COPY site/ /usr/share/caddy/
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY out/ /srv/

@@ -51,6 +51,132 @@ intents:
         mode: confirm
         run_id: run-www-redirect-001
         completed_at: 2026-12-10T01:42:24.707Z
+  - id: portfolio
+    title: Publish and maintain Roman’s portfolio
+    status: in_progress
+    work_items:
+      - id: app-foundation
+        title: Run the TypeScript portfolio locally
+        status: completed
+        complexity: medium
+        mode: confirm
+        run_id: run-portfolio-plan-001
+        completed_at: 2026-12-13T17:01:55.274Z
+      - id: private-cms
+        title: Provide local owner editing and persistent storage
+        status: completed
+        complexity: high
+        mode: confirm
+        depends_on:
+          - app-foundation
+        run_id: run-portfolio-plan-001
+        completed_at: 2026-12-13T17:01:55.274Z
+      - id: project-editor
+        title: Edit projects and diagrams in Payload
+        status: completed
+        complexity: high
+        mode: confirm
+        depends_on:
+          - private-cms
+        run_id: run-portfolio-plan-001
+        completed_at: 2026-12-13T17:01:55.274Z
+      - id: public-projects
+        title: Browse and publish individual projects
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - project-editor
+        run_id: run-portfolio-plan-001
+        completed_at: 2026-12-13T17:01:55.274Z
+      - id: valley-navigation
+        title: Follow the path to the cottage and browse the portfolio
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - public-projects
+        run_id: run-portfolio-plan-002
+        completed_at: 2026-12-13T21:27:18.692Z
+      - id: project-tree
+        title: Explore projects around a Three.js tree
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - public-projects
+        run_id: run-portfolio-plan-003
+        completed_at: 2026-12-13T21:34:45.161Z
+      - id: woodland-lanterns
+        title: Suspend the project lights from a woodland oak
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - project-tree
+        run_id: run-portfolio-plan-004
+        completed_at: 2026-12-13T21:43:35.356Z
+      - id: forest-journey
+        title: Travel between the valley and the project clearing
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - woodland-lanterns
+        run_id: run-portfolio-plan-005
+        completed_at: 2026-12-13T22:09:20.820Z
+      - id: woodland-trail
+        title: Follow the woodland trail from the oak to the project index
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - forest-journey
+        run_id: run-portfolio-plan-006
+        completed_at: 2026-12-13T22:29:58.919Z
+      - id: ink-clearing
+        title: Unify the forest illustration and smooth the arrival
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - woodland-trail
+        run_id: run-portfolio-plan-007
+        completed_at: 2026-12-13T22:38:46.715Z
+      - id: quiet-return
+        title: Keep the oak still on the way home
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - ink-clearing
+        run_id: run-portfolio-plan-008
+        completed_at: 2026-12-13T22:49:24.597Z
+      - id: public-release
+        title: Release the public portfolio
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - quiet-return
+        run_id: run-portfolio-plan-009
+        completed_at: 2026-12-13T22:57:00.416Z
+      - id: phone-motion
+        title: Stabilize phone rendering
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - public-release
+        run_id: run-portfolio-plan-010
+        completed_at: 2026-12-14T00:25:01.000Z
+      - id: remaining-sections
+        title: Add the remaining portfolio sections
+        status: pending
+        complexity: high
+        mode: confirm
+        depends_on:
+          - public-projects
 runs:
   active: []
   completed:
@@ -86,3 +212,92 @@ runs:
           mode: confirm
       started: 2026-12-10T01:41:36.995Z
       completed: 2026-12-10T01:42:24.707Z
+    - id: run-portfolio-plan-001
+      scope: batch
+      work_items:
+        - id: app-foundation
+          intent: portfolio
+          mode: confirm
+        - id: private-cms
+          intent: portfolio
+          mode: confirm
+        - id: project-editor
+          intent: portfolio
+          mode: confirm
+        - id: public-projects
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T16:51:12.895Z
+      completed: 2026-12-13T17:01:55.274Z
+    - id: run-portfolio-plan-002
+      scope: single
+      work_items:
+        - id: valley-navigation
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T21:23:02.157Z
+      completed: 2026-12-13T21:27:18.692Z
+    - id: run-portfolio-plan-003
+      scope: single
+      work_items:
+        - id: project-tree
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T21:27:36.168Z
+      completed: 2026-12-13T21:34:45.161Z
+    - id: run-portfolio-plan-004
+      scope: single
+      work_items:
+        - id: woodland-lanterns
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T21:35:59.161Z
+      completed: 2026-12-13T21:43:35.356Z
+    - id: run-portfolio-plan-005
+      scope: single
+      work_items:
+        - id: forest-journey
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T22:00:00.493Z
+      completed: 2026-12-13T22:09:20.820Z
+    - id: run-portfolio-plan-006
+      scope: single
+      work_items:
+        - id: woodland-trail
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T22:23:07.033Z
+      completed: 2026-12-13T22:29:58.919Z
+    - id: run-portfolio-plan-007
+      scope: single
+      work_items:
+        - id: ink-clearing
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T22:34:42.724Z
+      completed: 2026-12-13T22:38:46.715Z
+    - id: run-portfolio-plan-008
+      scope: single
+      work_items:
+        - id: quiet-return
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T22:46:29.833Z
+      completed: 2026-12-13T22:49:24.597Z
+    - id: run-portfolio-plan-009
+      scope: single
+      work_items:
+        - id: public-release
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-13T22:53:39.883Z
+      completed: 2026-12-13T22:57:00.416Z
+    - id: run-portfolio-plan-010
+      scope: single
+      work_items:
+        - id: phone-motion
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-14T00:19:23.710Z
+      completed: 2026-12-14T00:25:01.000Z
