@@ -20,6 +20,11 @@ body {
 
 a { color: var(--ochre); text-underline-offset: .28em; text-decoration-thickness: 1px; }
 a:hover { color: var(--ink); }
+/* The invisible tap targets cover entire pieces of the landscape. */
+:is(.meadow, .turn, .forest-pin, .cottage, .plantings a, .index a) {
+  -webkit-tap-highlight-color: transparent;
+}
+.index a:active h3 { color: var(--ochre); }
 :focus-visible { outline: 2px solid var(--ochre); outline-offset: 5px; }
 header, nav, .links { display: flex; align-items: center; gap: 1.8rem; }
 header { justify-content: space-between; padding: 0 6%; height: clamp(5rem, 9vw, 7rem); position: relative; z-index: 2; }

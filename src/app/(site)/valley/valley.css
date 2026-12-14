@@ -208,3 +208,44 @@
   0%, 65% { opacity: 0; }
   100% { opacity: 1; }
 }
+
+@media (pointer: coarse), (max-width: 760px) {
+  .valley .grain { display: none; }
+  .valley .fog { animation: none; }
+  .valley .clouds { mask-image: none; }
+  .valley .scene, .valley .flock { transform: translateZ(0); }
+}
+
+/* On phones, keep the engraving near its native size and let a single
+   layer of boughs cover the cut between the valley and clearing. */
+@media (prefers-reduced-motion: no-preference) and (pointer: coarse),
+       (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  .valley[data-journey] { height: 100%; }
+  .valley[data-journey] .smoke { animation-play-state: paused; }
+  .valley[data-journey] .art { animation-name: through-meadow; }
+  /* The engraved path continues below the capped hero on tall screens. */
+  .valley[data-journey] .art::before {
+    content: ''; position: absolute; inset: 0 0 auto; height: 100lvh;
+    background: var(--paper);
+  }
+  .valley[data-journey="out"] .departure, body:has([data-journey="in"]) .clearing {
+    mask-image: none;
+    animation-name: clearing-fade;
+  }
+  .valley[data-journey] .threshold::after { display: none; }
+  .valley[data-journey] .threshold::before { animation-name: pass-pines; }
+}
+@keyframes through-meadow {
+  0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.55,0,.83,.52); }
+  42% { transform: translate(18%, -15%) scale(2.25); opacity: 1; }
+  60%, 100% { transform: translate(24%, -20%) scale(2.65); opacity: 0; }
+}
+@keyframes clearing-fade {
+  0%, 40% { opacity: 0; }
+  63%, 100% { opacity: 1; }
+}
+@keyframes pass-pines {
+  0%, 28% { opacity: 0; transform: none; }
+  48% { opacity: 1; transform: scale(1.04); }
+  85%, 100% { opacity: 0; transform: scale(2.2); }
+}

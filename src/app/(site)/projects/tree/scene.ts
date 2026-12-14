@@ -19,6 +19,7 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
   scene.add(oak)
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const touch = matchMedia('(pointer: coarse)')
   const events = new AbortController()
   const { signal } = events
   let frame = 0,
@@ -109,9 +110,9 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     if (!frame && active && !document.hidden) frame = requestAnimationFrame(draw)
   }
   function track() {
-    const height = canvas.clientHeight
-    scroll = motion.matches ? 0 : Math.min(1, Math.max(0, window.scrollY / Math.max(1, height * 0.74)))
-    if (motion.matches) horizontal = vertical = 0
+    const distance = Math.max(1, canvas.clientHeight * 0.74)
+    scroll = motion.matches || touch.matches ? 0 : Math.min(1, Math.max(0, window.scrollY / distance))
+    if (motion.matches || touch.matches) horizontal = vertical = 0
     wake()
   }
   function resize() {
@@ -126,7 +127,7 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     camera.left = -camera.right
     const mounts = anchors(camera.right)
     lanterns.forEach(({ pivot }, i) => pivot.position.copy(mounts[i]))
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch.matches ? 1.35 : 1.65))
     renderer.setSize(w, h, false)
     track()
   }
@@ -170,9 +171,13 @@ export function mountTree(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     },
     { signal },
   )
-  window.addEventListener('scroll', track, { passive: true, signal })
+  // Leave vertical panning to the browser on phones. Dragging still turns the oak.
+  window.addEventListener('scroll', () => {
+    if (!touch.matches && !motion.matches) track()
+  }, { passive: true, signal })
   document.addEventListener('visibilitychange', wake, { signal })
   motion.addEventListener('change', track, { signal })
+  touch.addEventListener('change', resize, { signal })
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
   const visibility = new IntersectionObserver(([entry]) => {

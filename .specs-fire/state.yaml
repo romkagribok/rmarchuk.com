@@ -161,6 +161,15 @@ intents:
           - quiet-return
         run_id: run-portfolio-plan-009
         completed_at: 2026-12-13T22:57:00.416Z
+      - id: phone-motion
+        title: Stabilize phone rendering
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - public-release
+        run_id: run-portfolio-plan-010
+        completed_at: 2026-12-14T00:25:01.000Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -284,3 +293,11 @@ runs:
           mode: confirm
       started: 2026-12-13T22:53:39.883Z
       completed: 2026-12-13T22:57:00.416Z
+    - id: run-portfolio-plan-010
+      scope: single
+      work_items:
+        - id: phone-motion
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-14T00:19:23.710Z
+      completed: 2026-12-14T00:25:01.000Z

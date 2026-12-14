@@ -2,7 +2,9 @@ body:has(.grove) header {
   position: absolute; inset: 0 0 auto;
   background: linear-gradient(#f9f5decd, transparent);
 }
-.grove { overflow: clip; }
+.grove { overflow: clip; isolation: isolate; }
+/* Keep the full trail, including the animated fox, below the reading layer. */
+.walk { position: relative; z-index: 0; }
 .clearing {
   position: relative; isolation: isolate;
   height: var(--clearing-height);
@@ -11,8 +13,8 @@ body:has(.grove) header {
 /* The path and shadow are one print. The roots sit 150 units down its
    1100-unit viewBox, including on the taller portrait composition. */
 .trail {
-  position: absolute; top: var(--trail-top); left: 50%; width: var(--trail-width);
-  height: var(--trail-height); transform: translateX(-50%); pointer-events: none;
+  position: absolute; top: var(--trail-top); left: calc((100% - var(--trail-width)) / 2); width: var(--trail-width);
+  height: var(--trail-height); pointer-events: none;
   z-index: -3; background: url('/forest-floor.svg') center / 100% 100% no-repeat;
 }
 .trail-fox {
@@ -89,6 +91,7 @@ body:has(.grove) header {
   .to-list { right: 4%; bottom: 8%; font-size: .9rem; }
 }
 #projects-index {
+  z-index: 1;
   margin: 0 0 0 13%; width: 42%; max-width: 38rem;
   min-height: calc(var(--trail-height) - var(--trail-overlap));
   padding: calc(var(--trail-height) * .556 - var(--trail-overlap)) 0 5rem;
@@ -104,6 +107,9 @@ body:has(.grove) header {
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 #projects-index .index a:hover h3 { color: var(--ochre); }
+@media (pointer: coarse), (max-width: 760px) {
+  #projects-index { transform: translateZ(0); }
+}
 @media (max-width: 760px) {
   .trail-fox { top: 44.73%; left: 60%; width: 33%; height: 30.55%; }
   #projects-index {

@@ -9,9 +9,11 @@ export function mountValley(frame: HTMLElement, home: boolean) {
   const clouds = frame.querySelector<HTMLElement>('.clouds')!
   const flock = frame.querySelector<SVGSVGElement>('.flock')!
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  const lightMotion = matchMedia('(pointer: coarse), (max-width: 760px)')
   const motion = () => home && !reduce.matches
   const events = new AbortController()
   const { signal } = events
+  let width = 0, height = 0
   let small: boolean
   let layers: SVGGElement[] = []
   let flight: Flight | null = null
@@ -26,9 +28,9 @@ export function mountValley(frame: HTMLElement, home: boolean) {
     prev = 0
 
   function layout() {
-    const narrow =
-      frame.clientWidth / frame.clientHeight <= 0.9 ||
-      (frame.clientWidth <= 600 && frame.clientWidth <= frame.clientHeight)
+    width = frame.clientWidth
+    height = frame.clientHeight
+    const narrow = width / height <= 0.9 || (width <= 600 && width <= height)
     if (small !== narrow) {
       small = narrow
       const size = (small ? 'compact' : 'wide') + (home ? '-home' : '')
@@ -39,7 +41,7 @@ export function mountValley(frame: HTMLElement, home: boolean) {
       layers = Array.from(scene.querySelectorAll('[data-layer]'))
     }
     paint(0)
-    flock.setAttribute('viewBox', '0 0 ' + frame.clientWidth + ' ' + frame.clientHeight)
+    flock.setAttribute('viewBox', '0 0 ' + width + ' ' + height)
   }
   function paint(open: number) {
     const dy = small ? 370 : 0
@@ -83,18 +85,24 @@ export function mountValley(frame: HTMLElement, home: boolean) {
   function tick(now: number) {
     raf = 0
     if (!motion()) return
-    const dt = clamp(now - prev || 16, 0, 60)
-    prev = now
-    const k = 1 - Math.exp(-dt / 245)
-    if (now > hold) {
-      tx = 0.5
-      ty = 0.72
+    // On touch screens only the birds move. Updating the five engraving
+    // groups per frame makes WebKit rasterize the whole masked landscape.
+    if (!lightMotion.matches) {
+      const dt = clamp(now - prev || 16, 0, 60)
+      prev = now
+      const k = 1 - Math.exp(-dt / 245)
+      if (now > hold) {
+        tx = 0.5
+        ty = 0.72
+      }
+      x += (tx - x) * k
+      y += (ty - y) * k
+      focus += ((now < hold ? 1 : 0) - focus) * k
+      const open = clamp(1 - (now - start) / 2150, 0, 1) ** 2
+      paint(open)
+      if (open > 0 || now < hold || focus > 0.003 || Math.abs(x - tx) + Math.abs(y - ty) > 0.0004)
+        wake()
     }
-    x += (tx - x) * k
-    y += (ty - y) * k
-    focus += ((now < hold ? 1 : 0) - focus) * k
-    const open = clamp(1 - (now - start) / 2150, 0, 1) ** 2
-    paint(open)
     if (flight) {
       const { a, b, t, group } = flight,
         dir = a > 0.55 ? -1 : 1
@@ -103,10 +111,10 @@ export function mountValley(frame: HTMLElement, home: boolean) {
         const z = clamp((elapsed - i * 140) / (4100 + i * 160), 0, 1),
           wing = Math.sin(z * 47 + i) * 1.5 - 1.2
         const xx =
-          (a + dir * ((0.24 - 0.012 * i) * z - 0.026 * i + 0.011 * Math.sin(z * 6 + i))) * frame.clientWidth
+          (a + dir * ((0.24 - 0.012 * i) * z - 0.026 * i + 0.011 * Math.sin(z * 6 + i))) * width
         const yy =
           (b - 0.016 * i - (0.11 + i * 0.014) * (1 - Math.pow(1 - z, 2)) - 0.009 * Math.sin(z * 8 + i)) *
-          frame.clientHeight
+          height
         const size = (small ? 0.82 : 1.08) * (1 - 0.46 * z)
         bird.setAttribute(
           'transform',
@@ -131,14 +139,13 @@ export function mountValley(frame: HTMLElement, home: boolean) {
         flock.replaceChildren()
       }
     }
-    if (flight || open > 0 || now < hold || focus > 0.003 || Math.abs(x - tx) + Math.abs(y - ty) > 0.0004)
-      wake()
+    if (flight) wake()
   }
   function aim(event: PointerEvent) {
-    if (!motion() || (event.type === 'pointermove' && event.pointerType === 'touch')) return
-    if (window.scrollY > frame.clientHeight * .25) return
-    tx = clamp(event.clientX / frame.clientWidth, 0.04, 0.96)
-    ty = clamp(event.clientY / frame.clientHeight, 0.56, 0.94)
+    if (!motion() || lightMotion.matches || (event.type === 'pointermove' && event.pointerType === 'touch')) return
+    if (window.scrollY > height * .25) return
+    tx = clamp(event.clientX / width, 0.04, 0.96)
+    ty = clamp(event.clientY / height, 0.56, 0.94)
     hold = performance.now() + (event.pointerType === 'touch' ? 1800 : 1100)
     wake()
   }
@@ -150,12 +157,13 @@ export function mountValley(frame: HTMLElement, home: boolean) {
     raf = hold = focus = 0
     x = tx = 0.5
     y = ty = 0.72
-    if (motion()) {
+    if (!motion() || lightMotion.matches) paint(0)
+    else {
       start = performance.now()
       x = 0.48
       y = 0.735
-      rise(0.236, 0.779, 2)
-    } else paint(0)
+    }
+    rise(0.236, 0.779, 2)
   }
 
   layout()
@@ -170,14 +178,15 @@ export function mountValley(frame: HTMLElement, home: boolean) {
         if (event.detail === 0) rise(0.49, 0.78, 3)
         else
           rise(
-            clamp(event.clientX / frame.clientWidth, 0.04, 0.96),
-            clamp((event.clientY + window.scrollY) / frame.clientHeight, 0.7, 0.86),
+            clamp(event.clientX / width, 0.04, 0.96),
+            clamp((event.clientY + window.scrollY) / height, 0.7, 0.86),
             3,
           )
       },
       { signal },
     )
     reduce.addEventListener('change', reset, { signal })
+    lightMotion.addEventListener('change', reset, { signal })
   }
   reset()
 
