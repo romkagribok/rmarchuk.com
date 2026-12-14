@@ -13,6 +13,19 @@ visitor ─► Cloudflare (TLS, DNS for rmarchuk.com)
         ─► container rmarchuk-site on the docker network "edge" (no published ports)
 ```
 
+## Private staging
+
+```text
+Tailscale device → HTTPS port 8443 → Tailscale Serve → 127.0.0.1:8080
+                → shared Caddy port 80, sites/rmarchuk-staging.caddy
+                → rmarchuk-staging:80 on edge
+```
+
+The private route is scoped to the Tailscale host. Neither the Funnel listener
+nor the Cloudflare listener imports it. Both environments use separate Compose
+projects and the same static image format. Promote only the image ID reviewed
+on staging. Keep the previous production image for rollback.
+
 ## Key Decisions
 
 | Decision | Choice | Rationale |

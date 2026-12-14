@@ -1,0 +1,11 @@
+# Install as /opt/srv/rmarchuk-staging/compose.yml on the home server.
+services:
+  rmarchuk-staging:
+    image: rmarchuk-site:staging
+    pull_policy: never
+    container_name: rmarchuk-staging
+    restart: unless-stopped
+    networks: [edge]
+networks:
+  edge:
+    external: true

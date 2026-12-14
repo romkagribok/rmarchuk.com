@@ -16,10 +16,10 @@ to edit content privately. See the [portfolio brief](../intents/portfolio/brief.
 | Layer | Choice |
 |---|---|
 | Content | Next.js static export with reviewed project content in `deploy/public/` |
-| Serving | `caddy:2.10-alpine` with `deploy/Caddyfile`, one container |
+| Serving | `caddy:2.10-alpine` with `deploy/Caddyfile`, one container per environment |
 | Hosting | Owner's home server ([romkagribok/home-server](https://github.com/romkagribok/home-server)): Docker via Colima, shared Caddy, Cloudflare Tunnel |
 | Build | `docker build` on the server from the public export only |
-| CI/CD | None |
+| Release | Manual staging over Tailscale, promotion by reviewed Docker image ID and rollback via `deploy/release.sh` |
 | Dev tooling | Node + `package.json`: `yaml` (exact version) for the FIRE scripts in `.specsmd/`; run `npm ci` once per clone |
 
 ---
