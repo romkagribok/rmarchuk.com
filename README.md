@@ -90,47 +90,102 @@ and export use the same page components. Publishing or unpublishing locally
 does **not** alter the public snapshot. Change the public content and deploy
 again to publish or remove it.
 
-## Deploy
+## Staging and production
 
-On the admin Mac, use Node 24.24.0 and a clean checkout of the release commit.
-Keep each image tagged with the source revision. Build with only the generated
-image context. The public build needs no running database or Payload keys.
+| Site | Access | Container | Image tag |
+| --- | --- | --- | --- |
+| [Staging](https://homeserver.tail13d739.ts.net:8443/) | Connect to Tailscale on the phone or laptop | `rmarchuk-staging` | `rmarchuk-site:staging` |
+| [Production](https://rmarchuk.com/) | Public via Cloudflare | `rmarchuk-site` | `rmarchuk-site:latest` |
+
+Both serve a static export. The shared proxy adds `X-Portfolio-Environment: staging`
+and disables caching and indexing only on the private route. There is no automatic
+deployment on push or merge. Each service has its own Compose project. Neither
+publishes host ports. Keep the private listener on port 8443 separate from the
+public Funnel on port 443.
+
+### Stage a release
+
+From a clean checkout of the candidate on the admin Mac, use Node 24.24.0 and
+Bash. Build once and send only the generated Docker context to the home server.
+The source revision tag identifies the build. Save the full image ID with the
+review request. A later build of the same commit can have a different ID.
 
 ```bash
 set -eo pipefail
 npm ci
-sha=$(git rev-parse --short HEAD)
+sha=$(git rev-parse HEAD)
 mkdir -p .local
 npm run build:public | tee .local/build-public.log
 context=$(sed -n 's/^Docker build context: //p' .local/build-public.log)
-test -s "$context/out/projects/booksaver.html"
-COPYFILE_DISABLE=1 tar --format ustar -C "$context" -czf - Dockerfile Caddyfile out |
-  ssh homeserver "docker build -t rmarchuk-site:$sha -"
+test -s "$context/out/projects.html"
+image=$(COPYFILE_DISABLE=1 tar --format ustar -C "$context" -czf - Dockerfile Caddyfile out |
+  ssh homeserver "docker build -q -t rmarchuk-site:git-$sha -")
+ssh homeserver /opt/srv/rmarchuk-staging/release.sh stage "$image"
 ```
 
-Use a temporary loopback port to check the new image before changing the live tag.
-Check the pages, project diagram and navigation, plus 404 responses for admin and API.
+Review staging on a phone and desktop. Check the valley, forest, project
+article and diagram. Confirm the private marker on staging, its absence on
+production, and 404 responses for `/admin` and `/api/projects` on both sites.
+
+### Promote a reviewed build
+
+After owner approval, Codex review and merge, verify that the merged content
+matches the reviewed build. Use the full ID saved during staging. Do not select
+an image by reading the current tag at promotion time.
 
 ```bash
-ssh homeserver "docker run -d --name rmarchuk-check-$sha -p 127.0.0.1:38009:80 rmarchuk-site:$sha"
-ssh homeserver 'curl -fsS http://127.0.0.1:38009/projects -o /dev/null'
-ssh homeserver "docker rm -f rmarchuk-check-$sha"
+ssh homeserver /opt/srv/rmarchuk-staging/release.sh status
+ssh homeserver /opt/srv/rmarchuk-staging/release.sh promote "$image"
+curl -fsS --retry 5 https://rmarchuk.com/projects -o /dev/null
 ```
 
-The existing service uses `/opt/srv/rmarchuk-site/compose.yml`.
-Recreate only this service. Keep the previous image ID for rollback.
+Promotion refuses a different staging image. It recreates only the production
+service. The script checks the container, public page files, private paths and
+origin response through Caddy. A failed switch triggers recovery. Afterward
+verify the public site from outside the server. A service restart can briefly
+interrupt that environment.
+
+### Roll back
+
+Use the previous production image ID printed by `status`. The script rejects
+other targets. A successful rollback makes the displaced image the new previous
+release. Staging stays available for investigation.
 
 ```bash
-previous=$(ssh homeserver 'docker inspect -f "{{.Image}}" rmarchuk-site')
-echo "Previous image $previous"
-ssh homeserver "docker tag rmarchuk-site:$sha rmarchuk-site:latest && docker compose -f /opt/srv/rmarchuk-site/compose.yml up -d --no-deps --force-recreate rmarchuk-site"
-curl -fsS --retry 5 https://rmarchuk.com/projects/booksaver -o /dev/null
+ssh homeserver /opt/srv/rmarchuk-staging/release.sh status
+ssh homeserver /opt/srv/rmarchuk-staging/release.sh rollback "$previous_image_id"
 ```
 
-To roll back, tag the saved image ID as `rmarchuk-site:latest` on the server
-and repeat the Compose command. The shared proxy needs no restart for releases.
-On first installation, copy `deploy/compose.yml` to the path above and
-`deploy/rmarchuk.caddy` to `/opt/srv/caddy/cloudflare/rmarchuk.caddy`, reload
-the shared proxy and route the apex and www hostnames to the existing tunnel.
+If SSH is interrupted, check the containers and tags before retrying. The
+`latest-recovery` and `staging-recovery` tags retain the images from just
+before the respective switches. Only clear the empty `.release-lock` directory
+under `/opt/srv/rmarchuk-staging` after confirming no release is running.
+
+### Server layout
+
+| Source | Destination on the home server |
+| --- | --- |
+| `deploy/compose.yml` | `/opt/srv/rmarchuk-site/compose.yml` |
+| `deploy/rmarchuk.caddy` | `/opt/srv/caddy/cloudflare/rmarchuk.caddy` |
+| `deploy/compose.staging.yml` | `/opt/srv/rmarchuk-staging/compose.yml` |
+| `deploy/release.sh` | `/opt/srv/rmarchuk-staging/release.sh` (executable) |
+| `deploy/staging.caddy` | `/opt/srv/caddy/sites/rmarchuk-staging.caddy` |
+
+For initial staging setup, tag the running production image ID as
+`rmarchuk-site:staging`, start the staging Compose project and verify it
+from the shared proxy. Install the private route only in the `sites` directory
+on the existing Tailscale Serve listener. Validate the shared Caddyfile and
+gracefully reload Caddy for routing changes. Ordinary releases need no reload.
+
+### Test release operations
+
+On a Docker host with two distinct static portfolio images and the plain Caddy
+base image, run the following from a checkout. The test uses temporary names
+and internal networks. It exercises failed candidates, stale approvals, locking,
+promotion and rollback without contacting either live site.
+
+```bash
+bash tests/release.sh rmarchuk-site:5dddd0d rmarchuk-site:e57df75 caddy:2.10-alpine
+```
 
 Development is tracked in `.specs-fire/`.

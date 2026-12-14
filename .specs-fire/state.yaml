@@ -170,6 +170,15 @@ intents:
           - public-release
         run_id: run-portfolio-plan-010
         completed_at: 2026-12-14T00:25:01.000Z
+      - id: static-environments
+        title: Separate portfolio staging from production
+        status: completed
+        complexity: high
+        mode: validate
+        depends_on:
+          - phone-motion
+        run_id: run-portfolio-environments-001
+        completed_at: 2026-12-14T01:33:25.817Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -301,3 +310,11 @@ runs:
           mode: confirm
       started: 2026-12-14T00:19:23.710Z
       completed: 2026-12-14T00:25:01.000Z
+    - id: run-portfolio-environments-001
+      scope: single
+      work_items:
+        - id: static-environments
+          intent: portfolio
+          mode: validate
+      started: 2026-12-14T01:26:26.969Z
+      completed: 2026-12-14T01:33:25.817Z

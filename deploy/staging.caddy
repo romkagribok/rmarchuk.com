@@ -1,0 +1,10 @@
+# Only the private Tailscale Serve listener imports sites/*.caddy.
+@portfolio_staging host homeserver.tail13d739.ts.net
+handle @portfolio_staging {
+	header {
+		X-Portfolio-Environment staging
+		X-Robots-Tag "noindex, nofollow"
+		Cache-Control "no-store"
+	}
+	reverse_proxy rmarchuk-staging:80
+}
