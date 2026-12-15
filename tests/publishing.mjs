@@ -45,6 +45,15 @@ export async function verifyPublishing(base, restart) {
   const login = await write('/api/users/login', credentials)
   token = login.token
   assert.ok(token)
+  await page('/api/publication-status', 403)
+  const response = await request('/api/publication-status')
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('cache-control'), /no-store/)
+  const report = await response.json()
+  assert.equal(report.stale, true)
+  assert.equal(report.live, false)
+  assert.equal(report.published.revision, 'last-good')
+  assert.equal(report.previewURL, 'https://staging.example.test/projects')
   for (const path of ['/api/users', '/api/users/first-register', '/api/projects', '/api/diagrams']) {
     const response = await request(path, { anonymous: true, method: 'POST', body: credentials })
     assert.equal(response.status, 403, path)
@@ -92,6 +101,12 @@ export async function verifyPublishing(base, restart) {
   await invalid({ ...project, demoType: 'app', demoURL: 'javascript:alert(1)' })
   await invalid({ ...project, demoType: 'video', demoURL: '' })
   await invalid({ ...project, repositoryURL: 'javascript:alert(1)' })
+  const incompatible = structuredClone(article)
+  const paragraph = incompatible.root.children[0]
+  paragraph.children = [{ ...node, type: 'link', children: paragraph.children,
+    fields: { linkType: 'custom', url: 'http://example.test' } }]
+  await save({ ...project, engineeringDecisions: incompatible })
+  await invalid({ ...project, engineeringDecisions: incompatible })
   await publish(project)
   await restart()
   const single = await page('/projects')

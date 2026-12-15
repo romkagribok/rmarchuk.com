@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
@@ -44,6 +44,9 @@ test('owner publishing, private drafts, diagrams and public pages', async (t) =>
     DATABASE_URL: url.href,
     PAYLOAD_SECRET: randomBytes(32).toString('hex'),
     DIAGRAM_DIRECTORY: directory,
+    STATUS_DIRECTORY: directory,
+    PREVIEW_URL: 'https://staging.example.test/projects',
+    PUBLIC_READER_LIVE: 'false',
   }
   execFileSync('npm', ['run', 'payload', '--', 'migrate'], { env, stdio: 'inherit' })
   const port = '3291'
@@ -63,6 +66,11 @@ test('owner publishing, private drafts, diagrams and public pages', async (t) =>
     throw new Error('Test server failed to start')
   }
 
+  await writeFile(path.join(directory, 'status.json'), JSON.stringify({
+    checked: Date.now() - 60_000,
+    preview: { revision: 'before', skipped: 1, error: null },
+    published: { revision: 'last-good', skipped: 0, error: 'Refresh failed' },
+  }))
   await start()
   await verifyPublishing(base, async () => {
     await stop()

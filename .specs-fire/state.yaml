@@ -179,6 +179,18 @@ intents:
           - phone-motion
         run_id: run-portfolio-environments-001
         completed_at: 2026-12-14T01:33:25.817Z
+      - id: hosted-publishing
+        title: Host private project editing and publish reviewed content
+        status: completed
+        complexity: high
+        mode: validate
+        depends_on:
+          - static-environments
+          - project-editor
+          - public-projects
+        checkpoint_1: approved
+        run_id: run-portfolio-publishing-001
+        completed_at: 2026-12-15T23:33:57.263Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -318,3 +330,11 @@ runs:
           mode: validate
       started: 2026-12-14T01:26:26.969Z
       completed: 2026-12-14T01:33:25.817Z
+    - id: run-portfolio-publishing-001
+      scope: single
+      work_items:
+        - id: hosted-publishing
+          intent: portfolio
+          mode: validate
+      started: 2026-12-15T23:12:21.860Z
+      completed: 2026-12-15T23:33:57.263Z

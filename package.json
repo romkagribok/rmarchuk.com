@@ -19,10 +19,14 @@
     "dev": "next dev --hostname 127.0.0.1",
     "start": "next start --hostname 127.0.0.1",
     "build": "next build",
+    "build:reader": "sh deploy/build-reader.sh",
+    "import:projects": "node --import tsx scripts/import.ts",
+    "publish:projects": "node --import tsx scripts/publisher.ts",
     "build:public": "sh deploy/build-public.sh",
     "typecheck": "next typegen && tsc --noEmit",
     "payload": "payload",
-    "test": "node --test tests/publishing.test.mjs"
+    "test": "node --test tests/publishing.test.mjs",
+    "start:editor": "next start --hostname 0.0.0.0 --port 3000"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.96.0",
@@ -35,6 +39,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.6",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "tsx": "4.23.15"
   }
 }

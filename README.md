@@ -6,6 +6,14 @@ Personal website of Roman Marchuk.
 - **Introduction**: a page to share on screen and talk over in calls and meetings.
 - **Log**: occasional articles and notes on professional life.
 
+## Hosted editing
+
+Use the [private editor](https://portfolio-editor.tail13d739.ts.net/admin) over
+Tailscale to maintain Projects. The [staging site](https://homeserver.tail13d739.ts.net:8443/projects)
+previews saved drafts. During Phase 2 rehearsal, publishing updates a private
+candidate. **Visitors still see the Phase 1 static release.** See the
+[publishing guide](deploy/publishing.md) and [backup instructions](deploy/backup.md).
+
 ## Local portfolio
 
 Use Node 24.24.0 and a running Docker engine for the local editor. The public
@@ -61,8 +69,7 @@ Use `docker compose -f compose.local.yaml stop` to stop the local container.
 
 PostgreSQL stores documents and revisions in the Compose volume. Keep the
 `.local/diagrams` directory with that data when moving or backing up a checkout.
-Hosting the editor with persistent storage and private Tailscale access remains
-separate deployment work. Keep the admin and API off the public hostname.
+Development data stays on this Mac. Use the hosted editor for real content.
 
 ### Verify locally
 
@@ -90,14 +97,20 @@ and export use the same page components. Publishing or unpublishing locally
 does **not** alter the public snapshot. Change the public content and deploy
 again to publish or remove it.
 
-## Staging and production
+## Phase 1 static release and fallback
+
+These commands describe the original static deployment. The private route now
+serves the Phase 2 reader. The old static staging origin check intentionally
+cannot promote a build through that route. Never overwrite the installed
+private route with the static snippet during ordinary releases. Use the
+[private publishing guide](deploy/publishing.md) for current deployments.
 
 | Site | Access | Container | Image tag |
 | --- | --- | --- | --- |
-| [Staging](https://homeserver.tail13d739.ts.net:8443/) | Connect to Tailscale on the phone or laptop | `rmarchuk-staging` | `rmarchuk-site:staging` |
+| Static staging fallback | Dormant behind the new preview | `rmarchuk-staging` | `rmarchuk-site:staging` |
 | [Production](https://rmarchuk.com/) | Public via Cloudflare | `rmarchuk-site` | `rmarchuk-site:latest` |
 
-Both serve a static export. The shared proxy adds `X-Portfolio-Environment: staging`
+Both Phase 1 containers serve a static export. The shared proxy adds `X-Portfolio-Environment: staging`
 and disables caching and indexing only on the private route. There is no automatic
 deployment on push or merge. Each service has its own Compose project. Neither
 publishes host ports. Keep the private listener on port 8443 separate from the

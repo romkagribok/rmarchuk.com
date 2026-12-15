@@ -1,0 +1,30 @@
+{
+	admin off
+	auto_https off
+}
+:8088 {
+	@owner {
+		host homeserver.tail13d739.ts.net
+		header Tailscale-User-Login {$OWNER}
+		header X-Portfolio-Ingress {$INGRESS}
+	}
+	handle @owner {
+		@internal path /health /health/* /api /api/* /admin /admin/*
+		respond @internal 404
+		header {
+			X-Portfolio-Environment staging
+			X-Robots-Tag "noindex, nofollow"
+			>Cache-Control "private, no-store"
+		}
+		reverse_proxy preview:3000 {
+			header_up X-Forwarded-Proto https
+			header_up -Tailscale-*
+			header_up -X-Portfolio-Ingress
+			header_up -Cookie
+			header_down -Set-Cookie
+		}
+	}
+	handle {
+		respond 403
+	}
+}
