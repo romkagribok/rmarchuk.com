@@ -186,6 +186,17 @@ intents:
         mode: confirm
         depends_on:
           - public-projects
+  - id: experience-visuals
+    title: Follow Roman’s experience down the mountain
+    status: completed
+    work_items:
+      - id: summit
+        title: Prototype the Experience journey locally
+        status: completed
+        complexity: medium
+        mode: confirm
+        run_id: run-experience-visuals-001
+        completed_at: 2026-12-14T01:29:08.119Z
 runs:
   active: []
   completed:
@@ -318,3 +329,11 @@ runs:
           mode: validate
       started: 2026-12-14T01:26:26.969Z
       completed: 2026-12-14T01:33:25.817Z
+    - id: run-experience-visuals-001
+      scope: single
+      work_items:
+        - id: summit
+          intent: experience-visuals
+          mode: confirm
+      started: 2026-12-14T01:18:43.986Z
+      completed: 2026-12-14T01:29:08.119Z

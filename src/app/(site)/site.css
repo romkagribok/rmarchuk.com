@@ -21,7 +21,7 @@ body {
 a { color: var(--ochre); text-underline-offset: .28em; text-decoration-thickness: 1px; }
 a:hover { color: var(--ink); }
 /* The invisible tap targets cover entire pieces of the landscape. */
-:is(.meadow, .turn, .forest-pin, .cottage, .plantings a, .index a) {
+:is(.meadow, .turn, .landmark, .cottage, .plantings a, .index a) {
   -webkit-tap-highlight-color: transparent;
 }
 .index a:active h3 { color: var(--ochre); }
@@ -66,27 +66,48 @@ pre { overflow-x: auto; }
   letter-spacing: -.063em;
 }
 .hello p { margin: min(1.5vw, 2.2svh) 0 0; font: italic clamp(1.25rem, 2.6vw, 2.25rem) Georgia, serif; }
-.forest-pin {
+.landmark {
   position: absolute;
-  left: 5%;
-  top: 66%;
-  width: 23%;
-  height: 22%;
   font: italic clamp(1.4rem, 2.5vw, 2.8rem) Georgia, serif;
   text-shadow: 0 0 10px var(--paper), 0 0 18px var(--paper);
   text-decoration: none;
 }
-.forest-pin span { display: inline-block; position: relative; }
+.forest-pin {
+  left: 5%;
+  top: 66%;
+  width: 23%;
+  height: 22%;
+}
+.landmark span { display: inline-block; position: relative; }
 .forest-pin span::after {
   content: ''; position: absolute; top: 110%; left: 50%; height: min(6vw, 8svh);
   border-left: 1px solid currentColor;
 }
 .forest-pin span::before {
-  content: ''; position: absolute; top: calc(110% + min(6vw, 8svh)); left: 50%;
+  top: calc(110% + min(6vw, 8svh)); left: 50%;
+}
+.forest-pin span::before, .peak-pin::before {
+  content: ''; position: absolute;
   width: .55rem; height: .55rem; border-radius: 50%; transform: translate(-45%, -50%);
   background: currentColor; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px currentColor;
 }
-.forest-pin:hover span { text-decoration: underline; }
+/* Summit of the far ridge after the scene's overscan and aspect adjustment. */
+.home, .valley { --peak-x: 94.8%; --peak-y: 23.5%; }
+.peak-pin {
+  --line-top: max(5.25rem, min(12svh, 12%));
+  z-index: 3;
+  top: var(--line-top);
+  right: calc(100% - var(--peak-x));
+  height: calc(var(--peak-y) - var(--line-top));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .25em;
+}
+.peak-pin span { transform: translateX(min(40%, 3.7vw)); }
+.peak-pin::before { left: 100%; top: 100%; }
+.peak-pin::after { content: ''; flex: 1; border-left: 1px solid; }
+.landmark:hover span { text-decoration: underline; }
 footer {
   position: relative; display: flex; flex-direction: column; justify-content: space-between;
   min-height: calc(var(--hero) * .7); padding: calc(var(--hero) * .27) 7% 2.5rem;
@@ -107,8 +128,12 @@ footer p { max-width: min(49vw, 34rem); margin-bottom: 2rem; font-size: clamp(1r
   nav { font-size: clamp(.74rem, 3.25vw, .94rem); gap: 3vw; }
   .mark { font-size: 1.75rem; }
 }
+@media (max-width: 37rem), (max-width: 600px) and (orientation: portrait), (max-aspect-ratio: 9/10) {
+  .home, .valley { --peak-y: 32.6%; }
+}
 @media (max-width: 600px) and (orientation: portrait), (max-aspect-ratio: 9/10) {
   :root { --hero: clamp(37rem, 100svh, 202vw); }
+  .peak-pin span { transform: none; }
   .hello { top: 21%; }
   .home h1 { font-size: min(14.6vw, 9svh); line-height: .97; }
   .home em { display: block; }

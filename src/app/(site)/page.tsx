@@ -8,8 +8,11 @@ export default function Home() {
           <h1>Roman <em>Marchuk</em></h1>
           <p>Software engineer</p>
         </div>
-        <Link className="forest-pin" href="/projects">
+        <Link className="landmark forest-pin" href="/projects">
           <span>Projects</span>
+        </Link>
+        <Link className="landmark peak-pin" href="/experience">
+          <span>Experience</span>
         </Link>
       </div>
       <footer id="foot">

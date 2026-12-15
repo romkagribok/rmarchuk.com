@@ -10,18 +10,35 @@ export default function Valley() {
   const path = usePathname()
   const home = path === '/'
   const grove = path === '/projects'
+  const summit = path === '/experience'
+  const dormant = grove || summit
+
+  // The route unmounts before the clouds close. Keep its last position so
+  // leaving from the footer doesn't jump back to the top of the mountain.
+  const mountain = useRef<{ page: HTMLElement; offset: number } | null>(null)
+  useLayoutEffect(() => {
+    if (!summit) return
+    const page = document.querySelector<HTMLElement>('main.experience')
+    if (!page) return
+    const view = { page, offset: window.scrollY }
+    mountain.current = view
+    const rememberPosition = () => { view.offset = window.scrollY }
+    window.addEventListener('scroll', rememberPosition, { passive: true })
+    return () => window.removeEventListener('scroll', rememberPosition)
+  }, [summit])
 
   const previous = useRef(path)
   useLayoutEffect(() => {
     const element = frame.current!
     const from = previous.current
     previous.current = path
-    const entering = grove && from === '/'
-    const leaving = home && (from === '/projects' || from.startsWith('/projects/'))
+    const entering = dormant && from === '/'
+    const descending = home && from === '/experience'
+    const leaving = descending || (home && (from === '/projects' || from.startsWith('/projects/')))
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     // The shared layout survives Link navigation and history traversal.
-    // Keep the outgoing engraving intact until we pass through its trees.
-    const unmount = grove ? undefined : mountValley(element, home)
+    // Keep the outgoing engraving until the trees or clouds cover it.
+    const unmount = dormant ? undefined : mountValley(element, home)
     const scene = element.querySelector<SVGSVGElement>('.scene')!
     const departure = element.querySelector('.departure')!
     function clearJourney() {
@@ -30,11 +47,15 @@ export default function Valley() {
     }
     function finish() {
       clearJourney()
-      if (grove) {
+      if (dormant) {
         scene.replaceChildren()
         delete scene.dataset.size
       }
     }
+    const lastView = mountain.current
+    if (!summit) mountain.current = null
+    // Do not let smooth scrolling move the landing page under the return.
+    if (descending) window.scrollTo({ top: 0, behavior: 'instant' })
     if ((!entering && !leaving) || reduce.matches) {
       finish()
       return unmount
@@ -42,7 +63,15 @@ export default function Valley() {
 
     // Capture before the outgoing page's passive effects dispose its renderer.
     if (leaving && from === '/projects') departure.dispatchEvent(new Event('freeze-oak'))
-    element.dataset.journey = entering ? 'in' : 'out'
+    if (descending && lastView) {
+      const copy = lastView.page.cloneNode(true) as HTMLElement
+      copy.inert = true
+      copy.style.transform = `translateY(-${lastView.offset}px)`
+      departure.append(copy)
+    }
+    if (summit) element.dataset.journey = 'ascent'
+    else if (descending) element.dataset.journey = 'descent'
+    else element.dataset.journey = entering ? 'in' : 'out'
     const animation = element.querySelector('.art')!.getAnimations()[0]
     animation?.addEventListener('finish', finish)
     reduce.addEventListener('change', finish)
@@ -54,10 +83,10 @@ export default function Valley() {
       clearJourney()
       unmount?.()
     }
-  }, [path, home, grove])
+  }, [path, home, dormant, summit])
 
   return (
-    <div className={grove ? 'valley dormant' : home ? 'valley' : 'valley inside'} ref={frame}>
+    <div className={dormant ? 'valley dormant' : home ? 'valley' : 'valley inside'} ref={frame}>
       <div className="departure" aria-hidden="true" />
       <div className="art" aria-hidden="true">
         <svg className="scene" preserveAspectRatio="none" />

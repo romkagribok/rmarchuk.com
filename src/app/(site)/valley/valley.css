@@ -164,7 +164,7 @@
     animation: enter-wood var(--crossing);
   }
   .departure canvas { display: block; width: 100%; height: 100%; }
-  .departure:empty::before {
+  .valley[data-journey="out"] .departure:empty::before {
     content: ''; position: absolute; inset: 0;
     background: var(--oak-still) center / 100% 100% no-repeat;
   }
@@ -248,4 +248,83 @@
   0%, 28% { opacity: 0; transform: none; }
   48% { opacity: 1; transform: scale(1.04); }
   85%, 100% { opacity: 0; transform: scale(2.2); }
+}
+
+/* Fly toward the visible peak first. White covers the change in drawings
+   from 55 to 65 percent, leaving the new page stationary behind the mist. */
+@media (prefers-reduced-motion: no-preference) {
+  .valley[data-journey="descent"] { --direction: reverse; background: white; }
+  .valley[data-journey="descent"] .departure {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: white;
+    animation: leave-summit 1450ms linear both;
+  }
+  body:has([data-journey="descent"]) :is(.home,header) {
+    z-index: 6;
+    animation: return-type 800ms 650ms both;
+  }
+  .valley:is([data-journey="ascent"], [data-journey="descent"]) .art {
+    transform-origin: var(--peak-x) var(--peak-y);
+    animation-name: climb;
+  }
+  .valley:is([data-journey="ascent"], [data-journey="descent"]) .threshold {
+    background: white;
+    animation-name: whiteout;
+  }
+  .valley:is([data-journey="ascent"], [data-journey="descent"]) .threshold::before,
+  .valley:is([data-journey="ascent"], [data-journey="descent"]) .threshold::after { content: none; }
+  .valley:is([data-journey="ascent"], [data-journey="descent"])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    animation: change-scene var(--crossing);
+  }
+  .valley:is([data-journey="ascent"], [data-journey="descent"])::after {
+    content: '';
+    position: absolute;
+    inset: -15%;
+    background: radial-gradient(ellipse 55% 40% at 18% 62%, white 10%, transparent 100%),
+                radial-gradient(ellipse 38% 54% at 86% 38%, white 8%, transparent 100%),
+                radial-gradient(ellipse 60% 34% at 55% 95%, white 12%, transparent 100%);
+    animation: pass-clouds var(--crossing);
+  }
+}
+@keyframes leave-summit {
+  0% { transform: none; opacity: 1; }
+  35% { transform: scale(.94); opacity: 1; }
+  40%, 100% { transform: scale(.94); opacity: 0; }
+}
+@keyframes climb {
+  0% { transform: none; animation-timing-function: cubic-bezier(.45,0,.74,.58); }
+  35% { transform: translate(-14%, 11%) scale(4); filter: blur(0); }
+  55%, 100% { transform: translate(-43%, 18%) scale(6); filter: blur(2px); }
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+@keyframes change-scene {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+@keyframes whiteout {
+  0%, 34%, 100% { opacity: 0; }
+  55%, 65% { opacity: 1; }
+}
+@keyframes pass-clouds {
+  0%, 23% { opacity: 0; transform: scale(.85); }
+  49%, 68% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: coarse),
+       (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  .valley:is([data-journey="ascent"], [data-journey="descent"]) .art { animation-name: climb-phone; }
+}
+@keyframes climb-phone {
+  0% { transform: none; animation-timing-function: ease-in; }
+  35% { transform: translate(-8%, 5%) scale(2.6); filter: blur(0); }
+  55%, 100% { transform: translate(-26%, 10%) scale(3.5); filter: blur(1px); }
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
 }
