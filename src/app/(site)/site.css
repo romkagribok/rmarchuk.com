@@ -67,6 +67,7 @@ pre { overflow-x: auto; }
 }
 .hello p { margin: min(1.5vw, 2.2svh) 0 0; font: italic clamp(1.25rem, 2.6vw, 2.25rem) Georgia, serif; }
 .landmark {
+  --pointer-length: min(6vw, 8svh);
   position: absolute;
   font: italic clamp(1.4rem, 2.5vw, 2.8rem) Georgia, serif;
   text-shadow: 0 0 10px var(--paper), 0 0 18px var(--paper);
@@ -80,14 +81,14 @@ pre { overflow-x: auto; }
   height: 22%;
 }
 .landmark span { display: inline-block; position: relative; }
-.forest-pin span::after {
-  content: ''; position: absolute; top: 110%; left: 50%; height: min(6vw, 8svh);
+.forest-pin span::after, .journal-pin span::after {
+  content: ''; position: absolute; top: 110%; left: 50%; height: var(--pointer-length);
   border-left: 1px solid currentColor;
 }
-.forest-pin span::before {
-  top: calc(110% + min(6vw, 8svh)); left: 50%;
+.forest-pin span::before, .journal-pin span::before {
+  top: calc(110% + var(--pointer-length)); left: 50%;
 }
-.forest-pin span::before, .peak-pin::before {
+.forest-pin span::before, .journal-pin span::before, .peak-pin::before {
   content: ''; position: absolute;
   width: .55rem; height: .55rem; border-radius: 50%; transform: translate(-45%, -50%);
   background: currentColor; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px currentColor;
@@ -95,6 +96,18 @@ pre { overflow-x: auto; }
 /* The pins and zoom origins share the same coordinates. The summit
    includes the SVG overscan and the far ridge's vertical scale. */
 .home, .valley { --forest-x: 22%; --forest-y: 79%; --peak-x: 94.83%; --peak-y: 23.45%; }
+/* The near right bend at (700, 748), projected through the meadow layer. */
+.home, .valley {
+  --bend-x: 58.77%;
+  --bend-y: 92.35%;
+  --traveler-height: clamp(2.35rem, min(11vw, 8svh), 5.75rem);
+}
+.journal-pin {
+  left: var(--bend-x);
+  bottom: calc(100% - var(--bend-y) - .5rem);
+  transform: translateX(-50%);
+  padding-bottom: calc(var(--traveler-height) + var(--pointer-length) + 1.5rem);
+}
 .peak-pin {
   --offset: calc(var(--peak-y) - max(5.25rem, min(12svh, 12%)));
   z-index: 3;
@@ -136,14 +149,14 @@ footer p { max-width: min(49vw, 34rem); margin-bottom: 2rem; font-size: clamp(1r
 @media (max-width: 600px) and (orientation: portrait), (max-aspect-ratio: 9/10) {
   :root { --hero: clamp(37rem, 100svh, 202vw); }
   .home, .valley { --forest-x: 24%; --forest-y: 85%; --peak-x: 94.69%; --peak-y: 32.12%; }
+  .home, .valley { --bend-x: 58.63%; --bend-y: 94.75%; }
   .peak-pin span { transform: none; }
   .hello { top: 21%; }
   .home h1 { font-size: min(14.6vw, 9svh); line-height: .97; }
   .home em { display: block; }
   .hello p { margin-top: 4vw; font-size: 5.3vw; }
   .forest-pin { width: 32%; top: 74%; }
-  .forest-pin span::after { height: 9vw; }
-  .forest-pin span::before { top: calc(110% + 9vw); }
+  .landmark { --pointer-length: 9vw; }
   footer { min-height: calc(var(--hero) * .75); padding-top: calc(var(--hero) * .33); }
   footer p { max-width: 100%; }
   .cottage { width: 43%; height: calc(var(--hero) * .19); top: calc(var(--hero) * .09); left: 54%; }

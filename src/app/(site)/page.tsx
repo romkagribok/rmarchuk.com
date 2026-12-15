@@ -14,6 +14,9 @@ export default function Home() {
         <Link className="landmark peak-pin" href="/experience">
           <span>Experience</span>
         </Link>
+        <Link className="landmark journal-pin" href="/journal">
+          <span>Journal</span>
+        </Link>
       </div>
       <footer id="foot">
         <a className="cottage" href="/about#home-server" aria-label="Read about the home server" />

@@ -327,11 +327,12 @@ export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
     fog(254, 554, 472, 55, 0.79) + fog(989, 548, 516, 58, 0.82) + fog(530, 622, 650, 64, 0.8),
     'class="fog"',
   )
-  const a: Contour = (x) => 618 + 14 * Math.sin(x / 186 - 0.37) + 4 * Math.sin(x / 97),
+  const horizon: Contour = (x) => 618 + 14 * Math.sin(x / 186 - 0.37) + 4 * Math.sin(x / 97),
     b: Contour = (x) => 666 + 23 * Math.cos(x / 201 + 0.53) + 5 * Math.sin(x / 93),
     c: Contour = (x) => 722 + 25 * Math.sin(x / 200 - 1.72) + 9 * Math.cos(x / 113)
+  const meadowEdge = (fn: Contour, x: number) => fn(x) + 0.6 * Math.sin(x)
   function meadow(fn: Contour, col: string, id: string, depth: number, opa: number) {
-    let top = terrain((x) => fn(x) + 0.6 * Math.sin(x)),
+    let top = terrain((x) => meadowEdge(fn, x)),
       d = top + 'V1310H-6Z',
       contours = '',
       marks = '',
@@ -367,10 +368,11 @@ export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
     )
   }
   let field =
-    meadow(a, wash, 'h1', 100, 0.43) + meadow(b, gold, 'h2', 132, 0.54) + meadow(c, tone, 'h3', 142, 0.64)
+    meadow(horizon, wash, 'h1', 100, 0.43) + meadow(b, gold, 'h2', 132, 0.54) + meadow(c, tone, 'h3', 142, 0.64)
   function road() {
     let knots = [
-        [577, 629, 1],
+        // Both sides meet at a sampled vertex on the far meadow.
+        [575, meadowEdge(horizon, 575), 0],
         [642, 636, 4],
         [683, 649, 7],
         [639, 661, 10],

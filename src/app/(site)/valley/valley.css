@@ -17,6 +17,17 @@
 }
 
 .valley .art .scene { left: -1.5%; width: 103%; height: 101.5%; opacity: .89; }
+/* Keep the figure proportional even when the engraving stretches. */
+.valley .traveler { display: none; }
+.valley .scene[data-size$="-home"] ~ .traveler {
+  display: block;
+  inset: var(--bend-y) auto auto var(--bend-x);
+  height: var(--traveler-height);
+  width: auto;
+  aspect-ratio: 108 / 156;
+  transform: translate(-50%, -93.6%);
+  background: url('/traveler.svg') center / contain no-repeat;
+}
 .valley .grain { mix-blend-mode: multiply; opacity: .116; }
 .valley .clouds {
   background: radial-gradient(ellipse 54% 12% at 52% 69%, #fff9e9e0, transparent),

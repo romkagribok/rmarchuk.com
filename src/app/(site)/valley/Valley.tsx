@@ -91,6 +91,7 @@ export default function Valley() {
       <div className="art" aria-hidden="true">
         <svg className="scene" preserveAspectRatio="none" />
         <div className="clouds" />
+        <div className="traveler" />
         <svg className="flock" />
         <div className="veil" />
         <svg className="grain">

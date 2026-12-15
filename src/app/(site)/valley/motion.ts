@@ -6,6 +6,7 @@ const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(
 export function mountValley(frame: HTMLElement, home: boolean, returning: boolean) {
   const scene = frame.querySelector<SVGSVGElement>('.scene')!
   const field = frame.querySelector<HTMLButtonElement>('.meadow')
+  const traveler = frame.querySelector<HTMLElement>('.traveler')!
   const clouds = frame.querySelector<HTMLElement>('.clouds')!
   const flock = frame.querySelector<SVGSVGElement>('.flock')!
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -50,6 +51,10 @@ export function mountValley(frame: HTMLElement, home: boolean, returning: boolea
       const sx = 1.006
       const move = (x - 0.5) * [2, 4, 9, 13, 17][i],
         lift = (y - 0.72) * [1, 3, 4, 5, 7][i]
+      if (home && i === 4) {
+        // Match the road's parallax, including the scene's 3% overscan.
+        traveler.style.translate = `${move * width * 1.03 / (small ? 660 : 1200)}px ${lift * height / (small ? 1180 : 810)}px`
+      }
       el.setAttribute(
         'transform',
         'translate(' + (move - 2) + ' ' + (dy + (1 - sy) * 540 + lift) + ' ) scale(' + sx + ' ' + sy + ')',

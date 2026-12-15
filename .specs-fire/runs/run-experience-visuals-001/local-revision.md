@@ -97,3 +97,16 @@ Public export, typecheck and layout checks at 27 sizes passed. Desktop
 and phone viewports in Chromium and WebKit showed all three roles before
 scrolling. Each marker aligned with its turn within one CSS pixel. Entry
 from the valley and the footer return both passed.
+
+## Seventh pass, the traveler and Journal
+
+The two road edges now meet at one vertex of the far meadow. The traveler
+faces the horizon from the nearest visible right turn at (700, 748).
+The SVG keeps its proportions as the road stretches and follows the same
+parallax as the meadow. The Journal link covers the label, pin and traveler
+and leads to the existing Journal page.
+
+The public build, typecheck and diff check passed. Chromium and WebKit
+checked the shared horizon vertex, foot placement and link targets at
+27 viewport sizes each. Mouse, touch, keyboard, Back, reduced motion,
+interrupted Experience navigation and meadow interactions passed locally.
