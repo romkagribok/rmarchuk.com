@@ -40,13 +40,13 @@ body:has(> .experience) header {
 .summit-heading p { margin: .25rem 0; font: italic clamp(1rem, 1.5vw, 1.45rem) Georgia, serif; color: #244761; }
 .trail-stops { list-style: none; margin: 0; padding: 0; }
 .trail-stops li {
-  --lead: 6.5vw;
+  --lead: 7vw;
   position: absolute;
   left: calc(50% + (var(--x) - .5) * var(--drawing-width));
   color: var(--ink);
 }
-.trail-stops li:first-child { --lead: 18vw; }
-.trail-stops li:nth-child(2) { --lead: 9.5vw; }
+.trail-stops li:first-child { --lead: 13.5vw; }
+.trail-stops li:nth-child(2) { --lead: 10.5vw; }
 .trail-stops li::before {
   content: '';
   position: absolute;
@@ -81,7 +81,6 @@ body:has(> .experience) header {
   z-index: -1;
   background: radial-gradient(ellipse, #f8fcff 24%, #f3faffed 43%, transparent 72%);
 }
-.trail-stops li:first-child > div::before { display: none; }
 .trail-stops h2 { font-size: clamp(1.5rem, 2.7vw, 3.5rem); margin: .18em 0; }
 .trail-stops p { margin: 0; font: clamp(.92rem, 1.35vw, 1.6rem)/1.35 var(--sans); }
 .trail-stops p:first-child { color: var(--accent); font: italic clamp(1rem, 1.55vw, 1.7rem) Georgia, serif; }
@@ -96,12 +95,11 @@ body:has(> .experience) header {
   .trail-stops li:nth-child(2) { --lead: 7vw; }
   .trail-stops li:first-child { --lead: 4vw; }
   .trail-stops li > div { width: 29vw; }
-  .trail-stops li:first-child > div { width: 43vw; }
+  .trail-stops li:first-child > div { width: 37vw; }
   .trail-stops li::after { width: calc(var(--lead) - .3rem); }
   .trail-stops h2 { font-size: clamp(1rem, 5.2vw, 1.85rem); }
   .trail-stops p, .trail-stops p:first-child { font-size: clamp(.82rem, 3.4vw, 1rem); }
   .trail-stops li > div::before { inset: -48% -23%; }
-  .trail-stops li:first-child > div { text-shadow: none; }
   .trail-stops li > div { text-shadow: 0 0 5px var(--paper), 0 0 9px var(--paper); }
 }
 

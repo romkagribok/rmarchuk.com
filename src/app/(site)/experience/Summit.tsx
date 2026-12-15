@@ -30,13 +30,22 @@ const skyline: Point[] = [
 ]
 const crest = 'M' + ridge(skyline, .105)
 const mountain = crest + 'V1100H-30Z'
-// The turns at (632, 375) and (825, 510) carry the two previous roles.
-// The final bend runs under the first bank of clouds at the viewport edge.
-const trail = [
-  'M720 240C714 260 752 273 742 286S681 303 694 314S784 327 762 340',
-  'S632 356 632 375C632 395 770 412 745 428S650 446 676 460',
-  'S825 486 825 510C825 538 631 557 667 576S811 608 769 636S615 676 654 710',
-].join('')
+
+type Stop = { x: number; y: number }
+
+// Vertical tangents round each switchback at the role marker. The two
+// ends run directly to the flag and into the clouds without extra turns.
+function trailPath(stops: Stop[]) {
+  let x = 720, y = 240
+  let path = `M${x} ${y}`
+  for (const stop of stops) {
+    const bend = (stop.y - y) / 4
+    path += `C${x} ${y + bend} ${stop.x} ${stop.y - bend} ${stop.x} ${stop.y}`
+    x = stop.x
+    y = stop.y
+  }
+  return path + `C${x} ${y + 36} 656 613 580 715`
+}
 
 // Each spur fans out from its apex. Broken, near-parallel cuts follow the
 // folds of the rock, with more ink on the face turned away from the sun.
@@ -108,7 +117,8 @@ export function Sun() {
   )
 }
 
-export default function Summit() {
+export default function Summit({ stops }: { stops: Stop[] }) {
+  const trail = trailPath(stops)
   return (
     <svg className="summit" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -137,8 +147,6 @@ export default function Summit() {
       <g stroke="white" strokeLinecap="round" opacity=".75">
         <path d="M319 233h102m12 0h50m-81 5h130M985 131h171m-235 4h152m-64 184h260m-231 5h55" />
       </g>
-      <path d="M458 291q10 -4 17 5q2 -10 14 -12M503 266q8 -2 13 4q2 -7 12 -9M527 294q6 -2 10 4q3 -7 10 -7"
-        fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       {[445, 584, 712].map((y, i) => {
         const outline = horizon(y, i + 1)
         return (
@@ -163,12 +171,11 @@ export default function Summit() {
         {spur([832, 542], 825, 1010, 1347, .65)}
         {spur([721, 636], 317, 1070, 918, .67)}
       </g>
-      <path d={crest} fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" />
-      <g fill="none" strokeLinecap="round">
-        <path d={trail} stroke="#364650" strokeWidth="14" />
-        <path d={trail} stroke="#fffbf3" strokeWidth="11" />
-        <path d={trail} stroke="#b24324" strokeWidth="2.8" strokeDasharray="5 7" />
+      <g clipPath="url(#rock-face)" fill="none">
+        <path d={trail} stroke="#364650" strokeWidth="12" />
+        <path d={trail} stroke="#fffbf3" strokeWidth="9" />
       </g>
+      <path d={crest} fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" />
       <path d="M720 240V166" stroke="currentColor" strokeWidth="3" />
       <path d="M720 168C740 157 752 180 777 169L765 183L776 196C751 207 741 184 720 194Z"
         fill="#d8522e" stroke="#78351e" strokeWidth="1.6" />

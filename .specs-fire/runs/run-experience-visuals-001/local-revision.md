@@ -84,3 +84,16 @@ scene. The forest zoom follows it. Short landscape screens fit both markers.
 Public export, typecheck, layout checks at 27 sizes and Chromium and WebKit
 navigation checks passed. Compared the projected summit vertex with the
 pointer anchor in six sizes per browser, all within one CSS pixel.
+
+## Sixth pass, one turn per role
+
+The current role sits at the highest turn, a short climb below the flag.
+The same three coordinates drive both the SVG curves and the role markers.
+Removed the center dashes and the birds in the mountain scene. The path
+meets the summit inside the rock outline and fades into the first clouds.
+The homepage meadow interaction remains unchanged.
+
+Public export, typecheck and layout checks at 27 sizes passed. Desktop
+and phone viewports in Chromium and WebKit showed all three roles before
+scrolling. Each marker aligned with its turn within one CSS pixel. Entry
+from the valley and the footer return both passed.

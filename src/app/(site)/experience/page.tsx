@@ -4,11 +4,11 @@ import Summit, { Sun } from './Summit'
 
 export const metadata = { title: 'Experience' }
 
-// Local layout samples only. Coordinates match the bends in Summit's viewBox.
+// Local layout samples only. Each stop defines a bend in the SVG trail.
 const stops = [
-  { x: 720, y: 240, dates: '2024 — Present', title: 'Software Engineer', place: 'Example Studio' },
-  { x: 632, y: 375, dates: '2022 — 2024', title: 'Product Engineer', place: 'Example Labs' },
-  { x: 825, y: 510, dates: '2020 — 2022', title: 'Web Developer', place: 'Example Works' },
+  { x: 759, y: 308, dates: '2024 — Present', title: 'Software Engineer', place: 'Example Studio' },
+  { x: 640, y: 416, dates: '2022 — 2024', title: 'Product Engineer', place: 'Example Labs' },
+  { x: 820, y: 524, dates: '2020 — 2022', title: 'Web Developer', place: 'Example Works' },
 ]
 
 export default function Experience() {
@@ -20,7 +20,7 @@ export default function Experience() {
           <p>Sample timeline</p>
         </div>
         <Sun />
-        <Summit />
+        <Summit stops={stops} />
         <ol className="trail-stops">
           {stops.map(({ x, y, dates, title, place }) => (
             <li key={dates} style={{ '--x': x / 1440, top: (y / 900) * 100 + '%' } as CSSProperties}>
