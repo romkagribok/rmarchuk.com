@@ -73,7 +73,8 @@ pre { overflow-x: auto; }
   text-decoration: none;
 }
 .forest-pin {
-  left: 5%;
+  left: var(--forest-x);
+  transform: translateX(-50%);
   top: 66%;
   width: 23%;
   height: 22%;
@@ -91,21 +92,22 @@ pre { overflow-x: auto; }
   width: .55rem; height: .55rem; border-radius: 50%; transform: translate(-45%, -50%);
   background: currentColor; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px currentColor;
 }
-/* Summit of the far ridge after the scene's overscan and aspect adjustment. */
-.home, .valley { --peak-x: 94.8%; --peak-y: 23.5%; }
+/* The pins and zoom origins share the same coordinates. The summit
+   includes the SVG overscan and the far ridge's vertical scale. */
+.home, .valley { --forest-x: 22%; --forest-y: 79%; --peak-x: 94.83%; --peak-y: 23.45%; }
 .peak-pin {
-  --line-top: max(5.25rem, min(12svh, 12%));
+  --offset: calc(var(--peak-y) - max(5.25rem, min(12svh, 12%)));
   z-index: 3;
-  top: var(--line-top);
+  top: var(--peak-y);
   right: calc(100% - var(--peak-x));
-  height: calc(var(--peak-y) - var(--line-top));
+  height: max(2.35em, var(--offset));
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: flex-end;
   gap: .25em;
 }
 .peak-pin span { transform: translateX(min(40%, 3.7vw)); }
-.peak-pin::before { left: 100%; top: 100%; }
+.peak-pin::before { left: 100%; top: 0; }
 .peak-pin::after { content: ''; flex: 1; border-left: 1px solid; }
 .landmark:hover span { text-decoration: underline; }
 footer {
@@ -128,17 +130,18 @@ footer p { max-width: min(49vw, 34rem); margin-bottom: 2rem; font-size: clamp(1r
   nav { font-size: clamp(.74rem, 3.25vw, .94rem); gap: 3vw; }
   .mark { font-size: 1.75rem; }
 }
-@media (max-width: 37rem), (max-width: 600px) and (orientation: portrait), (max-aspect-ratio: 9/10) {
-  .home, .valley { --peak-y: 32.6%; }
+@media (orientation: landscape) and (max-height: 37rem) {
+  :root { --hero: max(20rem, 100svh); }
 }
 @media (max-width: 600px) and (orientation: portrait), (max-aspect-ratio: 9/10) {
   :root { --hero: clamp(37rem, 100svh, 202vw); }
+  .home, .valley { --forest-x: 24%; --forest-y: 85%; --peak-x: 94.69%; --peak-y: 32.12%; }
   .peak-pin span { transform: none; }
   .hello { top: 21%; }
   .home h1 { font-size: min(14.6vw, 9svh); line-height: .97; }
   .home em { display: block; }
   .hello p { margin-top: 4vw; font-size: 5.3vw; }
-  .forest-pin { left: 2%; width: 32%; top: 74%; }
+  .forest-pin { width: 32%; top: 74%; }
   .forest-pin span::after { height: 9vw; }
   .forest-pin span::before { top: calc(110% + 9vw); }
   footer { min-height: calc(var(--hero) * .75); padding-top: calc(var(--hero) * .33); }

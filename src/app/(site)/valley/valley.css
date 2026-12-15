@@ -134,7 +134,7 @@
   .valley[data-journey] .art {
     height: var(--hero);
     background: var(--paper);
-    transform-origin: 16.5% 79%;
+    transform-origin: var(--forest-x) var(--forest-y);
     will-change: transform;
     animation: through-valley var(--crossing);
   }
@@ -171,13 +171,10 @@
   body:has([data-journey="in"]) .clearing { animation: enter-wood 1450ms linear both; }
   body:has([data-journey="out"]) :is(.home,header) { animation: return-type 1450ms both; }
 }
-@media (max-aspect-ratio: 23/25) {
-  .valley[data-journey] .art { transform-origin: 18% 85%; }
-}
 @keyframes through-valley {
   0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.55,0,.83,.52); }
-  43% { transform: translate(32%, -29%) scale(3.5); opacity: 1; }
-  62%, 100% { transform: translate(34%, -30%) scale(8); opacity: 0; }
+  43% { transform: translate(27%, -29%) scale(3.5); opacity: 1; }
+  62%, 100% { transform: translate(28%, -30%) scale(8); opacity: 0; }
 }
 @keyframes shade {
   0%, 24%, 100% { opacity: 0; }
@@ -237,8 +234,8 @@
 }
 @keyframes through-meadow {
   0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.55,0,.83,.52); }
-  42% { transform: translate(18%, -15%) scale(2.25); opacity: 1; }
-  60%, 100% { transform: translate(24%, -20%) scale(2.65); opacity: 0; }
+  42% { transform: translate(13%, -15%) scale(2.25); opacity: 1; }
+  60%, 100% { transform: translate(18%, -20%) scale(2.65); opacity: 0; }
 }
 @keyframes clearing-fade {
   0%, 40% { opacity: 0; }

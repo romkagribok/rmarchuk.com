@@ -71,3 +71,16 @@ callback gaps in milliseconds were 367 to 49 in desktop Chromium and
 measured 41 to 50 and WebKit 195 to 123. WebKit still spent time on the
 first paint and cleanup. These samples include both and are not physical
 device or sustained frame-rate measurements.
+
+## Fifth pass, landing markers
+
+Roman asked to move Projects right and mirror Experience below the original
+peak. The summit dot stays at the highest point on the right ridge with
+the line rising vertically from the label. Keep the original offset where
+space allows and a minimum line length on short screens. The Projects
+marker now sits at 22% across the wide scene and 24% across the compact
+scene. The forest zoom follows it. Short landscape screens fit both markers.
+
+Public export, typecheck, layout checks at 27 sizes and Chromium and WebKit
+navigation checks passed. Compared the projected summit vertex with the
+pointer anchor in six sizes per browser, all within one CSS pixel.
