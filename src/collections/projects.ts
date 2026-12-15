@@ -1,4 +1,5 @@
-import type { CollectionConfig } from 'payload'
+import { ValidationError, type CollectionConfig } from 'payload'
+import { article } from '../publishing/manifest'
 import { owner } from './access'
 
 function httpsURL(value?: string | null) {
@@ -17,6 +18,22 @@ export const projects: CollectionConfig = {
     create: owner, update: owner, delete: owner, read: owner, readVersions: owner,
   },
   versions: { drafts: true },
+  hooks: {
+    // Reject incompatible articles here so one invalid link cannot block
+    // publication of unrelated projects. Incomplete drafts remain editable.
+    beforeChange: [({ data, originalDoc, req }) => {
+      if ((data._status ?? originalDoc?._status) !== 'published') return data
+      try {
+        article(data.engineeringDecisions ?? originalDoc?.engineeringDecisions)
+      } catch {
+        throw new ValidationError({
+          collection: 'projects', req,
+          errors: [{ path: 'engineeringDecisions', message: 'Use supported article formatting and complete HTTPS links.' }],
+        })
+      }
+      return data
+    }],
+  },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 120 },
     {

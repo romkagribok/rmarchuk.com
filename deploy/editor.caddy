@@ -1,0 +1,23 @@
+{
+	admin off
+	auto_https off
+}
+:7777 {
+	bind 127.0.0.1
+	@owner {
+		host portfolio-editor.tail13d739.ts.net
+		header Tailscale-User-Login {$OWNER}
+	}
+	handle @owner {
+		header Cache-Control "private, no-store"
+		header X-Robots-Tag "noindex, nofollow"
+		redir / /admin 302
+		reverse_proxy editor:3000 {
+			header_up X-Forwarded-Proto https
+			header_up -Tailscale-*
+		}
+	}
+	handle {
+		respond 403
+	}
+}

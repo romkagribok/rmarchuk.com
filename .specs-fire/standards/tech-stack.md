@@ -11,6 +11,14 @@
 The public site serves published content without visitor accounts. The owner signs in
 to edit content privately. See the [portfolio brief](../intents/portfolio/brief.md).
 
+## Hosted publishing rehearsal
+
+The editor and publisher share the Payload build. The Next.js reader uses a
+separate standalone build with no CMS routes. Its preview and published
+instances each mount one read-only snapshot. The editor uses its own private
+Tailscale identity. PostgreSQL 17 and the media volume have daily paired
+backups outside the VM. See [the operator guide](../../deploy/publishing.md).
+
 ## Intermediate public release
 
 | Layer | Choice |

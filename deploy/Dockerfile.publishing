@@ -1,0 +1,34 @@
+FROM node:24.24.0-bookworm-slim AS deps
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY tsconfig.json next.config.mjs ./
+COPY public/ public/
+COPY src/ src/
+
+FROM deps AS reader-build
+COPY deploy/reader/ deploy/reader/
+COPY deploy/build-reader.sh deploy/
+RUN npm run build:reader
+
+FROM node:24.24.0-bookworm-slim AS reader
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
+COPY --from=reader-build --chown=node:node /app/.local/reader/ ./
+USER node
+CMD ["node", "server.js"]
+
+FROM deps AS editor
+COPY scripts/ scripts/
+COPY deploy/public/projects/booksaver.ts deploy/public/projects/
+COPY docs/projects/booksaver/booksaver-architecture.png docs/projects/booksaver/
+COPY deploy/editor-entrypoint.sh /usr/local/bin/portfolio
+RUN chmod +x /usr/local/bin/portfolio && \
+    DATABASE_URL=postgresql://localhost/build PAYLOAD_SECRET="$(node -p "require('crypto').randomUUID()")" npm run build && \
+    rm -rf .next/cache && mkdir -p /diagrams /status /preview /published && \
+    chown node:node /diagrams /status /preview /published .next
+ENV NODE_ENV=production
+USER node
+ENTRYPOINT ["portfolio"]
+CMD ["npm", "run", "start:editor"]

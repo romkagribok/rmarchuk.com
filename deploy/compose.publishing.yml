@@ -1,0 +1,141 @@
+name: portfolio-publishing
+services:
+  tunnel:
+    image: tailscale/tailscale:v1.104.7
+    container_name: portfolio-tunnel
+    restart: unless-stopped
+    entrypoint: [tailscaled]
+    command: ["--tun=userspace-networking", "--statedir=/var/lib/tailscale", "--socket=/tmp/tailscaled.sock"]
+    volumes: [identity:/var/lib/tailscale]
+    networks: [outbound, editorial]
+    logging:
+      driver: "none"
+  db:
+    image: postgres:17.12-alpine
+    container_name: portfolio-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: portfolio
+      POSTGRES_DB: portfolio
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres
+    secrets: [postgres]
+    volumes: [database:/var/lib/postgresql/data]
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "portfolio", "-d", "portfolio"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  editor:
+    image: portfolio-editor:phase2
+    container_name: portfolio-editor
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DIAGRAM_DIRECTORY: /diagrams
+      STATUS_DIRECTORY: /status
+      EDITOR_ORIGIN: https://portfolio-editor.tail13d739.ts.net
+      PREVIEW_URL: https://homeserver.tail13d739.ts.net:8443/projects
+      PUBLIC_READER_LIVE: "false"
+    networks: [database, editorial]
+    secrets: [postgres, payload]
+    volumes: [diagrams:/diagrams, "status:/status:ro"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/admin/login').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+  publisher:
+    image: portfolio-editor:phase2
+    container_name: portfolio-publisher
+    pull_policy: never
+    restart: unless-stopped
+    command: ["node", "--import", "tsx", "scripts/publisher.ts"]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [database]
+    environment:
+      DIAGRAM_DIRECTORY: /diagrams
+      PREVIEW_ROOT: /preview
+      PUBLISHED_ROOT: /published
+      STATUS_DIRECTORY: /status
+    secrets: [postgres, payload]
+    volumes: ["diagrams:/diagrams:ro", "preview:/preview", "published:/published", "status:/status"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "let s=require('/status/status.json');process.exit(Date.now()-s.checked<30000&&!s.published.error&&!s.preview.error?0:1)"]
+      interval: 15s
+      timeout: 5s
+  editor-gateway:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    container_name: portfolio-editor-gateway
+    network_mode: service:tunnel
+    depends_on:
+      editor: {condition: service_healthy}
+    restart: unless-stopped
+    volumes: ["./editor.caddy:/etc/caddy/Caddyfile:ro"]
+    secrets: [owner]
+    entrypoint: ["/bin/sh", "-ec", "export OWNER=$$(cat /run/secrets/owner); test -n \"$$OWNER\"; exec caddy run --config /etc/caddy/Caddyfile"]
+  staging-gateway:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    container_name: portfolio-staging-gateway
+    restart: unless-stopped
+    networks: [edge, preview]
+    volumes: ["./preview.caddy:/etc/caddy/Caddyfile:ro"]
+    secrets: [owner, ingress]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export OWNER=$$(cat /run/secrets/owner)
+        export INGRESS=$$(cat /run/secrets/ingress)
+        test -n "$$OWNER" && test -n "$$INGRESS" || exit 1
+        exec caddy run --config /etc/caddy/Caddyfile
+  preview:
+    image: portfolio-reader:preview
+    container_name: portfolio-preview
+    pull_policy: never
+    restart: unless-stopped
+    environment: {CONTENT_ROOT: /content, CONTENT_VIEW: preview}
+    networks: [preview]
+    volumes: ["preview:/content:ro"]
+    healthcheck: &reader-check
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 20s
+      timeout: 5s
+  candidate:
+    image: portfolio-reader:candidate
+    container_name: portfolio-candidate
+    pull_policy: never
+    restart: unless-stopped
+    environment: {CONTENT_ROOT: /content, CONTENT_VIEW: published}
+    networks: [candidate]
+    volumes: ["published:/content:ro"]
+    healthcheck: *reader-check
+
+networks:
+  editorial: {internal: true}
+  edge: {external: true}
+  preview: {internal: true}
+  candidate: {internal: true}
+  outbound: {}
+  database:
+    internal: true
+volumes:
+  diagrams: {name: portfolio-diagrams}
+  status: {}
+  preview: {name: portfolio-preview}
+  published: {name: portfolio-published}
+  identity: {}
+  database: {}
+secrets:
+  postgres:
+    file: ./secrets/postgres
+  owner:
+    file: ./secrets/owner
+  payload:
+    file: ./secrets/payload
+  ingress:
+    file: ./secrets/ingress

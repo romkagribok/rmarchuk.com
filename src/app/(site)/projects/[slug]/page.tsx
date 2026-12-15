@@ -17,7 +17,7 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound()
 
   const { title, description, demoType, demoURL, repositoryURL, engineeringDecisions, diagram } = project
-  const hasDecisions = engineeringDecisions.root.children.some(
+  const hasDecisions = engineeringDecisions?.root.children.some(
     node => node.type !== 'paragraph' || (Array.isArray(node.children) && node.children.length > 0),
   )
 
@@ -36,7 +36,7 @@ export default async function ProjectPage({ params }: Props) {
         height: diagram.height,
       } : undefined}
     >
-      {hasDecisions && <RichText data={engineeringDecisions} />}
+      {engineeringDecisions && hasDecisions && <RichText data={engineeringDecisions} />}
     </ProjectArticle>
   )
 }

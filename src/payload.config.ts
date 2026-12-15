@@ -12,7 +12,12 @@ if (!DATABASE_URL || !PAYLOAD_SECRET) throw new Error('Set DATABASE_URL and PAYL
 
 export default buildConfig({
   secret: PAYLOAD_SECRET,
-  admin: { user: 'users', importMap: { baseDir: path.resolve('src') } },
+  serverURL: process.env.EDITOR_ORIGIN,
+  admin: {
+    user: 'users',
+    importMap: { baseDir: path.resolve('src') },
+    components: { afterNavLinks: ['/components/PublicationStatus#PublicationStatus'] },
+  },
   db: postgresAdapter({
     pool: { connectionString: DATABASE_URL },
     migrationDir: path.resolve('src/migrations'),
@@ -30,7 +35,7 @@ export default buildConfig({
   collections: [
     {
       slug: 'users',
-      auth: true,
+      auth: process.env.EDITOR_ORIGIN ? { cookies: { secure: true, sameSite: 'Strict' } } : true,
       admin: { useAsTitle: 'email' },
       // Payload's first-user setup is the sole registration path on a fresh local database.
       access: { create: () => false, read: owner, update: owner, delete: () => false },

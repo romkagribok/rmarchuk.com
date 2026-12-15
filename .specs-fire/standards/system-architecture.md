@@ -13,18 +13,26 @@ visitor ─► Cloudflare (TLS, DNS for rmarchuk.com)
         ─► container rmarchuk-site on the docker network "edge" (no published ports)
 ```
 
-## Private staging
+## Private publishing
 
 ```text
-Tailscale device → HTTPS port 8443 → Tailscale Serve → 127.0.0.1:8080
-                → shared Caddy port 80, sites/rmarchuk-staging.caddy
-                → rmarchuk-staging:80 on edge
+Owner → dedicated Tailscale HTTPS → loopback Caddy → Payload → PostgreSQL and uploads
+PostgreSQL and uploads → publisher ┬→ draft snapshot     → preview reader
+                                   └→ published snapshot → private candidate reader
+
+Owner → Serve 8443 → 127.0.0.1:8080 → shared Caddy → preview gateway → preview reader
 ```
 
-The private route is scoped to the Tailscale host. Neither the Funnel listener
-nor the Cloudflare listener imports it. Both environments use separate Compose
-projects and the same static image format. Promote only the image ID reviewed
-on staging. Keep the previous production image for rollback.
+The worker generates preview and published snapshots in separate volumes.
+Each Next.js reader has one read-only mount. Only the preview reader receives
+drafts. The shared Caddy accepts the staging hostname from the Docker gateway
+and authenticates its upstream connection with a server-only header. The
+preview gateway checks that header and the owner's Tailscale identity.
+The editor checks Tailscale identity on its own hostname and requires Payload
+login. The candidate stays on an isolated network. Public traffic continues
+to reach the static site pending a separate cutover decision.
+
+See [deployment and recovery](../../deploy/publishing.md).
 
 ## Key Decisions
 
