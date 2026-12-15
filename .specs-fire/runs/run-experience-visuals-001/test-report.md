@@ -5,7 +5,9 @@ intent: experience-visuals
 status: passed
 ---
 
-# Local Experience verification
+# Initial Experience verification
+
+This report covers the first four-stop layout. See the [design checkpoint](../run-design-review-001/test-report.md) for the revised three-stop layout.
 
 ## Summary
 

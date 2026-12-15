@@ -3,7 +3,7 @@ id: experience-visuals
 title: Follow Roman’s experience down the mountain
 status: completed
 created: 2026-12-14T00:35:17Z
-completed_at: 2026-12-14T01:29:08.125Z
+completed_at: 2026-12-15T23:29:38Z
 ---
 
 # Follow Roman’s experience down the mountain
@@ -35,8 +35,8 @@ same peak on arrival, and understand which role is current.
    like the trip into the Projects forest. Blur and cloud cover build during
    the approach. The view reaches white only after the direction is obvious.
 3. **Arrive at the summit.** The clouds thin to reveal a detailed close-up
-   with the same recognizable ridgeline. The current role is visible at the
-   top without scrolling. The first bend hints at the route below.
+   with the same recognizable ridgeline. The current role sits on the highest
+   turn, a short climb below the flag. All three roles fit before scrolling.
 4. **Read down the trail.** A zigzag path leads to earlier roles in reverse
    chronological order. Each stop pairs a role, organization and dates with
    its place on the trail. Text stays readable against the mountain.
