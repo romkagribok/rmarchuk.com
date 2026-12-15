@@ -81,11 +81,11 @@ pre { overflow-x: auto; }
   height: 22%;
 }
 .landmark span { display: inline-block; position: relative; }
-.forest-pin span::after, .journal-pin span::after {
+.forest-pin span::after {
   content: ''; position: absolute; top: 110%; left: 50%; height: var(--pointer-length);
   border-left: 1px solid currentColor;
 }
-.forest-pin span::before, .journal-pin span::before {
+.forest-pin span::before {
   top: calc(110% + var(--pointer-length)); left: 50%;
 }
 .forest-pin span::before, .journal-pin span::before, .peak-pin::before {
@@ -102,11 +102,24 @@ pre { overflow-x: auto; }
   --bend-y: 92.35%;
   --traveler-height: clamp(2.35rem, min(11vw, 8svh), 5.75rem);
 }
+/* Keep the traveler, line and label inside the same link. */
 .journal-pin {
-  left: var(--bend-x);
-  bottom: calc(100% - var(--bend-y) - .5rem);
-  transform: translateX(-50%);
-  padding-bottom: calc(var(--traveler-height) + var(--pointer-length) + 1.5rem);
+  --line: clamp(1rem, 12vw - 1.75rem, var(--pointer-length));
+  display: flex;
+  align-items: center;
+  left: calc(var(--bend-x) - var(--traveler-height) * .5);
+  top: calc(var(--bend-y) - var(--traveler-height) * .5);
+  transform: translateY(-50%);
+  min-height: max(44px, var(--traveler-height));
+  padding-left: calc(var(--traveler-height) * .82 + max(.75rem, 1.5vw));
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 12px var(--paper);
+}
+.journal-pin span { padding-left: calc(var(--line) + .3em); }
+.journal-pin span::before { top: 50%; left: 0; }
+.journal-pin span::after {
+  content: ''; position: absolute; top: 50%; left: 0;
+  width: var(--line); border-top: 1px solid;
 }
 .peak-pin {
   --offset: calc(var(--peak-y) - max(5.25rem, min(12svh, 12%)));
@@ -157,6 +170,7 @@ footer p { max-width: min(49vw, 34rem); margin-bottom: 2rem; font-size: clamp(1r
   .hello p { margin-top: 4vw; font-size: 5.3vw; }
   .forest-pin { width: 32%; top: 74%; }
   .landmark { --pointer-length: 9vw; }
+  .journal-pin { font-size: min(1.4rem, 5.35vw); }
   footer { min-height: calc(var(--hero) * .75); padding-top: calc(var(--hero) * .33); }
   footer p { max-width: 100%; }
   .cottage { width: 43%; height: calc(var(--hero) * .19); top: calc(var(--hero) * .09); left: 54%; }

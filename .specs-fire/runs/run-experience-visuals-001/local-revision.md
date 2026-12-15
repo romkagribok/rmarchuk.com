@@ -110,3 +110,11 @@ The public build, typecheck and diff check passed. Chromium and WebKit
 checked the shared horizon vertex, foot placement and link targets at
 27 viewport sizes each. Mouse, touch, keyboard, Back, reduced motion,
 interrupted Experience navigation and meadow interactions passed locally.
+
+## Eighth pass, horizontal Journal pointer
+
+Journal sits to the right of the traveler with a horizontal line toward
+the backpack. The line and label shrink on narrow phones to clear the
+trees. The entire group remains one link. The public build passed.
+Chromium and WebKit checked placement at 27 sizes and verified mouse,
+touch and keyboard navigation to Journal and back.
