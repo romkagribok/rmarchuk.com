@@ -44,3 +44,30 @@ artwork below it. The internship placeholder was removed.
 The public build and typecheck passed. A Chromium sweep checked 27 viewport
 sizes for text overlap, visible roles before scrolling and cloud placement.
 Education in the cloud section is a suggestion, pending Roman’s decision.
+
+## Fourth pass, returning to the valley
+
+Roman saw blur and lag on the zoom out. The reversed climb enlarged the
+valley sixfold and replayed its blur. The regular home introduction was
+also modifying all five SVG groups during the crossing. The new return
+starts at 2.6× behind the clouds, moves the whole engraving with one CSS
+transform and leaves the uphill blur intact. Both return routes skip the
+home introduction. The mountain route retains the hidden SVG for reuse.
+
+A paper-colored gradient replaces the full meadow mask, the SVG grain
+repeats a small tile and firs below 40 drawing units use a simpler outline
+from the same branch tips. These changes also affect the landing artwork.
+
+Public export, typecheck and diff checks passed. Chromium and WebKit
+checked logo, footer, Back, Projects, reduced motion, interruption,
+pointer response and birds. The cloud check verifies an opaque overlay
+and neutral pixels within three levels of white. Three pixels of the
+Chromium tablet capture were 252 gray, one level outside the original
+tolerance. Sampled pullback frames had no blur filter.
+
+In one 1.95 s local capture per configuration, the longest animation
+callback gaps in milliseconds were 367 to 49 in desktop Chromium and
+521 to 204 in desktop WebKit. At the emulated phone size, Chromium
+measured 41 to 50 and WebKit 195 to 123. WebKit still spent time on the
+first paint and cleanup. These samples include both and are not physical
+device or sustained frame-rate measurements.

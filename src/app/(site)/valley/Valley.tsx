@@ -38,7 +38,7 @@ export default function Valley() {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     // The shared layout survives Link navigation and history traversal.
     // Keep the outgoing engraving until the trees or clouds cover it.
-    const unmount = dormant ? undefined : mountValley(element, home)
+    const unmount = dormant ? undefined : mountValley(element, home, leaving)
     const scene = element.querySelector<SVGSVGElement>('.scene')!
     const departure = element.querySelector('.departure')!
     function clearJourney() {
@@ -47,7 +47,7 @@ export default function Valley() {
     }
     function finish() {
       clearJourney()
-      if (dormant) {
+      if (dormant && !summit) {
         scene.replaceChildren()
         delete scene.dataset.size
       }
@@ -97,7 +97,10 @@ export default function Valley() {
           <filter id="paper">
             <feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch" />
           </filter>
-          <rect width="100%" height="100%" filter="url(#paper)" />
+          <pattern id="paper-tile" width="180" height="180" patternUnits="userSpaceOnUse">
+            <rect width="180" height="180" filter="url(#paper)" />
+          </pattern>
+          <rect width="100%" height="100%" fill="url(#paper-tile)" />
         </svg>
       </div>
       <div className="threshold" aria-hidden="true" />

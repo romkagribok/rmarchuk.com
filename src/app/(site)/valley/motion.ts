@@ -3,14 +3,14 @@ import { engrave } from './engrave'
 type Flight = { a: number; b: number; t: number; group: SVGPathElement[] }
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v))
 
-export function mountValley(frame: HTMLElement, home: boolean) {
+export function mountValley(frame: HTMLElement, home: boolean, returning: boolean) {
   const scene = frame.querySelector<SVGSVGElement>('.scene')!
   const field = frame.querySelector<HTMLButtonElement>('.meadow')
   const clouds = frame.querySelector<HTMLElement>('.clouds')!
   const flock = frame.querySelector<SVGSVGElement>('.flock')!
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const lightMotion = matchMedia('(pointer: coarse), (max-width: 760px)')
-  const motion = () => home && !reduce.matches
+  const motion = () => home && !reduce.matches && !frame.hasAttribute('data-journey')
   const events = new AbortController()
   const { signal } = events
   let width = 0, height = 0
@@ -18,7 +18,7 @@ export function mountValley(frame: HTMLElement, home: boolean) {
   let layers: SVGGElement[] = []
   let flight: Flight | null = null
   let raf = 0,
-    start = 0,
+    start = -Infinity,
     x = 0.5,
     y = 0.72,
     tx = 0.5,
@@ -39,8 +39,8 @@ export function mountValley(frame: HTMLElement, home: boolean) {
         scene.dataset.size = size
       }
       layers = Array.from(scene.querySelectorAll('[data-layer]'))
+      paint(0)
     }
-    paint(0)
     flock.setAttribute('viewBox', '0 0 ' + width + ' ' + height)
   }
   function paint(open: number) {
@@ -188,7 +188,9 @@ export function mountValley(frame: HTMLElement, home: boolean) {
     reduce.addEventListener('change', reset, { signal })
     lightMotion.addEventListener('change', reset, { signal })
   }
-  reset()
+  // A journey already brings the valley into view. Replaying the initial
+  // arrival here would invalidate every engraving layer during the zoom.
+  if (!returning) reset()
 
   return () => {
     events.abort()

@@ -253,13 +253,19 @@
 /* Fly toward the visible peak first. White covers the change in drawings
    from 55 to 65 percent, leaving the new page stationary behind the mist. */
 @media (prefers-reduced-motion: no-preference) {
-  .valley[data-journey="descent"] { --direction: reverse; background: white; }
+  .valley[data-journey="descent"] { --direction: reverse; background: var(--paper); }
+  .valley[data-journey="descent"] :is(.smoke, .fog) { animation-play-state: paused; }
   .valley[data-journey="descent"] .departure {
     position: absolute;
     inset: 0;
     display: block;
+    z-index: 1;
     background: white;
     animation: leave-summit 1450ms linear both;
+  }
+  .valley[data-journey="descent"] .departure > .experience {
+    transform-origin: center top;
+    animation: recede 1450ms linear both;
   }
   body:has([data-journey="descent"]) :is(.home,header) {
     z-index: 6;
@@ -267,15 +273,19 @@
   }
   .valley:is([data-journey="ascent"], [data-journey="descent"]) .art {
     transform-origin: var(--peak-x) var(--peak-y);
-    animation-name: climb;
+  }
+  .valley[data-journey="ascent"] .art { animation-name: climb; }
+  .valley[data-journey="descent"] .art {
+    animation: pull-back 1450ms linear both;
   }
   .valley:is([data-journey="ascent"], [data-journey="descent"]) .threshold {
     background: white;
+    z-index: 2;
     animation-name: whiteout;
   }
   .valley:is([data-journey="ascent"], [data-journey="descent"]) .threshold::before,
   .valley:is([data-journey="ascent"], [data-journey="descent"]) .threshold::after { content: none; }
-  .valley:is([data-journey="ascent"], [data-journey="descent"])::before {
+  .valley[data-journey="ascent"]::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -285,6 +295,7 @@
   .valley:is([data-journey="ascent"], [data-journey="descent"])::after {
     content: '';
     position: absolute;
+    z-index: 3;
     inset: -15%;
     background: radial-gradient(ellipse 55% 40% at 18% 62%, white 10%, transparent 100%),
                 radial-gradient(ellipse 38% 54% at 86% 38%, white 8%, transparent 100%),
@@ -292,10 +303,22 @@
     animation: pass-clouds var(--crossing);
   }
 }
+/* The return only moves a single, unfiltered layer. Start zooming while
+   the clouds are opaque and ease into the valley at its native scale. */
+@keyframes pull-back {
+  0%, 38% {
+    transform: translate(-8%, 12%) scale(2.6);
+    animation-timing-function: cubic-bezier(.28,.05,.22,1);
+  }
+  100% { transform: none; }
+}
 @keyframes leave-summit {
-  0% { transform: none; opacity: 1; }
-  35% { transform: scale(.94); opacity: 1; }
-  40%, 100% { transform: scale(.94); opacity: 0; }
+  0%, 35% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+@keyframes recede {
+  0% { scale: 1; }
+  35%, 100% { scale: .94; }
 }
 @keyframes climb {
   0% { transform: none; animation-timing-function: cubic-bezier(.45,0,.74,.58); }
@@ -319,7 +342,7 @@
 }
 @media (prefers-reduced-motion: no-preference) and (pointer: coarse),
        (prefers-reduced-motion: no-preference) and (max-width: 760px) {
-  .valley:is([data-journey="ascent"], [data-journey="descent"]) .art { animation-name: climb-phone; }
+  .valley[data-journey="ascent"] .art { animation-name: climb-phone; }
 }
 @keyframes climb-phone {
   0% { transform: none; animation-timing-function: ease-in; }
