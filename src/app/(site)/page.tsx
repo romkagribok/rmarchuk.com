@@ -19,14 +19,14 @@ export default function Home() {
           <span>Journal</span>
         </Link>
       </div>
-      <footer id="foot">
+      <div id="foot">
         <a className="cottage" href="#about" aria-label="About Roman" />
         <div id="about">
           <h2>About <em>me</em></h2>
           <p>I’m Roman. I like building tools for everyday problems, from tracking the price of a trip to running this site on a spare Mac at home.</p>
         </div>
         <SocialLinks />
-      </footer>
+      </div>
     </main>
   )
 }

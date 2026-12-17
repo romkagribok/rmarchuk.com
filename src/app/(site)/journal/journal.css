@@ -18,13 +18,17 @@ body:has(.journal-desk) header a:focus-visible { outline-color: currentColor; }
     linear-gradient(#28120994, transparent 12rem),
     radial-gradient(ellipse 90vw 63rem at 14% 17rem, #bf8543, #805034 41%, #44281e 83%, #311d17);
   color: #422d20;
-  min-height: 100dvh;
+  grid-template-rows: minmax(100dvh, auto) auto;
   position: relative;
   isolation: isolate;
   overflow: clip;
   display: grid;
   place-items: center;
-  padding: clamp(6rem, 12svh, 9rem) 0 clamp(3.5rem, 7svh, 6rem);
+}
+
+.journal-desk .foot-links {
+  color: #fff1cf;
+  filter: drop-shadow(0 1px 3px #2a100d);
 }
 
 .journal-walnut {
@@ -37,6 +41,7 @@ body:has(.journal-desk) header a:focus-visible { outline-color: currentColor; }
 .journal-setting {
   position: relative;
   width: min(92%, 84rem);
+  margin-block: clamp(6rem, 12svh, 9rem) clamp(3.5rem, 7svh, 6rem);
   min-width: 0;
   padding-left: min(14vw, 13rem);
 }
@@ -197,8 +202,7 @@ body:has(.journal-desk) header a:focus-visible { outline-color: currentColor; }
 }
 
 @media (max-width: 54rem) {
-  .journal-desk { padding: 5rem 0 3.5rem; }
-  .journal-setting { width: min(94%, 36rem); padding: 0; }
+  .journal-setting { width: min(94%, 36rem); margin-block: 5rem 3.5rem; padding: 0; }
   .journal-candle { position: relative; display: block; width: 4.75rem; margin: 0 0 .45rem 5%; top: auto; }
   .journal-book {
     display: block;

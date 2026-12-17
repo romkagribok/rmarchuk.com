@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import SocialLinks from '../SocialLinks'
 import Oak from './tree/Oak'
 import TrailFox from './TrailFox'
 import './projects.css'
@@ -56,6 +57,7 @@ export default function ProjectIndex({ projects }: { projects: Summary[] }) {
           <p>No published projects yet.</p>
         )}
       </div>
+      <SocialLinks />
     </main>
   )
 }

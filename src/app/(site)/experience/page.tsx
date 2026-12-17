@@ -20,10 +20,7 @@ export default function Experience() {
         <Sun />
         <Summit stops={stops} />
       </div>
-      <footer>
-        <h2>Roman <em>Marchuk</em></h2>
-        <SocialLinks />
-      </footer>
+      <SocialLinks />
     </main>
   )
 }

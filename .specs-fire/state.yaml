@@ -209,6 +209,15 @@ intents:
           - public-projects
         run_id: run-portfolio-finish-001
         completed_at: 2026-12-17T01:07:19.349Z
+      - id: social-footers
+        title: Show social logos on the valley, clouds and walnut desk
+        complexity: low
+        mode: autopilot
+        status: completed
+        depends_on:
+          - remaining-sections
+        run_id: run-portfolio-footers-001
+        completed_at: 2026-12-17T01:24:31.299Z
   - id: experience-visuals
     title: Follow Roman’s experience down the mountain
     status: completed
@@ -420,3 +429,11 @@ runs:
           mode: confirm
       started: 2026-12-15T23:56:22.348Z
       completed: 2026-12-17T01:07:19.349Z
+    - id: run-portfolio-footers-001
+      scope: single
+      work_items:
+        - id: social-footers
+          intent: portfolio
+          mode: autopilot
+      started: 2026-12-17T01:09:18.326Z
+      completed: 2026-12-17T01:24:31.299Z

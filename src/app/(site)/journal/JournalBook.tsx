@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import SocialLinks from '../SocialLinks'
 import JournalReader from './JournalReader'
 import { Candle, Ridge, Walnut } from './JournalArt'
 
@@ -39,6 +40,7 @@ function Book({ frontispiece, children }: { frontispiece: React.ReactNode; child
           <div className="journal-leaf" aria-hidden="true" />
         </div>
       </div>
+      <SocialLinks />
     </main>
   )
 }

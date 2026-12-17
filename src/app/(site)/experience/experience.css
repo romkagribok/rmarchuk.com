@@ -10,6 +10,7 @@ body:has(> .experience) header {
   --drawing-width: 154%;
   color: var(--ink);
   background: var(--paper);
+  display: grid;
   overflow-x: clip;
 }
 .ascent {
@@ -36,8 +37,8 @@ body:has(> .experience) header {
 }
 .summit-heading { position: absolute; top: max(6.75rem, 11%); left: 6%; z-index: 1; }
 .summit-heading h1 { font-size: clamp(2.6rem, 6.1vw, 7rem); margin: 0; letter-spacing: -.06em; }
-.experience footer { min-height: 0; padding: 0 6% 3rem; margin-top: -20svh; }
-.experience footer h2 { letter-spacing: -.05em; margin-bottom: 2rem; }
+.ascent, .experience .foot-links { grid-area: 1 / 1; }
+.experience .foot-links { align-self: end; }
 @media (max-width: 800px) {
   .experience { --drawing-width: 158%; }
   .summit-sun { top: 23.7%; left: 39%; width: 29vw; }

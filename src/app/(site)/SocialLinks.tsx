@@ -18,17 +18,15 @@ const profiles = [
 
 export default function SocialLinks() {
   return (
-    <ul className="foot-links" aria-label="Social links">
+    <footer className="foot-links">
+      <span className="foot-name">Roman <em>Marchuk</em></span>
       {profiles.map(({ label, href, icon }) => (
-        <li key={href}>
-          <a href={href}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path fill="currentColor" d={icon} />
-            </svg>
-            {label}
-          </a>
-        </li>
+        <a key={href} href={href} aria-label={label}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d={icon} />
+          </svg>
+        </a>
       ))}
-    </ul>
+    </footer>
   )
 }
