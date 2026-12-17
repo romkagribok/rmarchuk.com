@@ -10,7 +10,8 @@ export COPYFILE_DISABLE=1
 git ls-files --cached --others --exclude-standard -z -- \
   package.json package-lock.json next.config.mjs tsconfig.json \
   'src/*.ts' 'src/*.tsx' 'src/*.css' 'src/*.js' 'src/*.svg' 'src/migrations/*.json' \
-  'public/*.svg' 'public/*.webp' 'scripts/*.ts' deploy/public/projects/booksaver.ts \
+  'public/*.svg' 'public/*.webp' public/InstrumentSans-SemiBold.woff2 public/InstrumentSans-OFL.txt \
+  'scripts/*.ts' deploy/public/projects/booksaver.ts \
   docs/projects/booksaver/booksaver-architecture.png deploy/Dockerfile.publishing \
   deploy/editor-entrypoint.sh deploy/build-reader.sh 'deploy/reader/*.ts' 'deploy/reader/*.mjs' \
   ':(exclude,glob)**/.env' ':(exclude,glob)**/.env.*' |

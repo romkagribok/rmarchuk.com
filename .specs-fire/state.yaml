@@ -191,6 +191,15 @@ intents:
         checkpoint_1: approved
         run_id: run-portfolio-publishing-001
         completed_at: 2026-12-15T23:33:57.263Z
+      - id: journal-traveler
+        title: Open Journal from the traveler on the valley road
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - valley-navigation
+        run_id: run-design-review-001
+        completed_at: 2026-12-15T23:29:38Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
         status: pending
@@ -198,6 +207,44 @@ intents:
         mode: confirm
         depends_on:
           - public-projects
+  - id: experience-visuals
+    title: Follow Roman’s experience down the mountain
+    status: completed
+    work_items:
+      - id: summit
+        title: Prototype the Experience journey locally
+        status: completed
+        complexity: medium
+        mode: confirm
+        run_id: run-experience-visuals-001
+        completed_at: 2026-12-14T01:29:08.119Z
+      - id: valley-return
+        title: Keep the valley steady on the way back
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - summit
+        run_id: run-design-review-001
+        completed_at: 2026-12-15T23:29:38Z
+      - id: landing-markers
+        title: Point the landing markers at the forest and summit
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - summit
+        run_id: run-design-review-001
+        completed_at: 2026-12-15T23:29:38Z
+      - id: career-trail
+        title: Place one role at each turn below the summit
+        status: completed
+        complexity: medium
+        mode: confirm
+        depends_on:
+          - summit
+        run_id: run-design-review-001
+        completed_at: 2026-12-15T23:29:38Z
 runs:
   active: []
   completed:
@@ -338,3 +385,28 @@ runs:
           mode: validate
       started: 2026-12-15T23:12:21.860Z
       completed: 2026-12-15T23:33:57.263Z
+    - id: run-experience-visuals-001
+      scope: single
+      work_items:
+        - id: summit
+          intent: experience-visuals
+          mode: confirm
+      started: 2026-12-14T01:18:43.986Z
+      completed: 2026-12-14T01:29:08.119Z
+    - id: run-design-review-001
+      scope: batch
+      work_items:
+        - id: valley-return
+          intent: experience-visuals
+          mode: confirm
+        - id: landing-markers
+          intent: experience-visuals
+          mode: confirm
+        - id: career-trail
+          intent: experience-visuals
+          mode: confirm
+        - id: journal-traveler
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-15T23:28:43Z
+      completed: 2026-12-15T23:29:38Z

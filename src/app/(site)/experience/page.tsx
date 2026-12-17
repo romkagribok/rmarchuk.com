@@ -1,18 +1,29 @@
-import Link from 'next/link'
+import SocialLinks from '../SocialLinks'
+import Summit, { Sun } from './Summit'
 
 export const metadata = { title: 'Experience' }
 
+// Each stop defines a bend in the SVG trail.
+const stops = [
+  { x: 759, y: 308 },
+  { x: 640, y: 416 },
+  { x: 820, y: 524 },
+]
+
 export default function Experience() {
   return (
-    <main className="page notes">
-      <small>Coming soon</small>
-      <h1>Experience</h1>
-      <p>I’m putting together a timeline of my work and studies.</p>
-      <section>
-        <h2>Selected work</h2>
-        <p>Personal projects, their architecture and the engineering decisions behind them.</p>
-        <Link href="/projects">Browse projects →</Link>
-      </section>
+    <main className="experience">
+      <div className="ascent">
+        <div className="summit-heading">
+          <h1>Experience</h1>
+        </div>
+        <Sun />
+        <Summit stops={stops} />
+      </div>
+      <footer>
+        <h2>Roman <em>Marchuk</em></h2>
+        <SocialLinks />
+      </footer>
     </main>
   )
 }

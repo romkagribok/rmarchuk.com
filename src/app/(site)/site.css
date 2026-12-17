@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/InstrumentSans-SemiBold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
 :root {
   --hero: clamp(37rem, 100svh, 86vw);
   --ink: #362e25;
@@ -5,6 +13,7 @@
   --rule: #d9cbb0;
   --paper: #fcf7eb;
   --sans: Arial, sans-serif;
+  --display-font: 'Iowan Old Style', Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -21,19 +30,20 @@ body {
 a { color: var(--ochre); text-underline-offset: .28em; text-decoration-thickness: 1px; }
 a:hover { color: var(--ink); }
 /* The invisible tap targets cover entire pieces of the landscape. */
-:is(.meadow, .turn, .forest-pin, .cottage, .plantings a, .index a) {
+:is(.meadow, .turn, .landmark, .cottage, .plantings a, .index a) {
   -webkit-tap-highlight-color: transparent;
 }
 .index a:active h3 { color: var(--ochre); }
 :focus-visible { outline: 2px solid var(--ochre); outline-offset: 5px; }
 header, nav, .links { display: flex; align-items: center; gap: 1.8rem; }
-header { justify-content: space-between; padding: 0 6%; height: clamp(5rem, 9vw, 7rem); position: relative; z-index: 2; }
+header { justify-content: space-between; padding: 0 3%; height: clamp(5rem, 9vw, 7rem); position: relative; z-index: 2; }
 body:has(.home) header { position: absolute; inset: 0 0 auto; }
-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 nav [aria-current] { text-decoration: underline; }
 header a, .index a { color: inherit; text-decoration: none; }
 nav a:hover, .index a:hover h2 { text-decoration: underline; }
-nav, .links, .back, .arrow, section > a { font: 500 .94rem/1.6 var(--sans); }
+nav { font: 400 1.125rem/1.4 var(--display-font); }
+.links, .back, .arrow, section > a { font: 500 .94rem/1.6 var(--sans); }
 .mark { font: italic clamp(2rem, 3.9vw, 3rem) Georgia, serif; letter-spacing: -.09em; }
 
 h1, h2, h3 { font-weight: normal; line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; }
@@ -57,36 +67,91 @@ pre { overflow-x: auto; }
 
 .notes { max-width: 40rem; }
 .notes small, article small { display: block; margin-bottom: .8rem; color: var(--ochre); font: italic 1rem Georgia, serif; }
-.home { height: var(--hero); position: relative; text-align: center; pointer-events: none; }
+.home {
+  --role-size: clamp(1.25rem, 2.6vw, 2.25rem);
+  height: var(--hero); position: relative; text-align: center; pointer-events: none;
+}
 .home a, footer a { pointer-events: auto; }
 .hello { position: absolute; top: 24%; width: 100%; }
 .home h1 {
-  font: 400 min(8.65vw, 13svh)/1.06 'Iowan Old Style', Georgia, serif;
+  font: 400 min(8.65vw, 13svh)/1.06 var(--display-font);
   margin: 0;
   letter-spacing: -.063em;
 }
-.hello p { margin: min(1.5vw, 2.2svh) 0 0; font: italic clamp(1.25rem, 2.6vw, 2.25rem) Georgia, serif; }
-.forest-pin {
+.hello p { margin: min(1.5vw, 2.2svh) 0 0; font: italic var(--role-size) Georgia, serif; }
+.landmark {
+  --pointer-length: min(6vw, 8svh);
   position: absolute;
-  left: 5%;
-  top: 66%;
-  width: 23%;
-  height: 22%;
   font: italic clamp(1.4rem, 2.5vw, 2.8rem) Georgia, serif;
   text-shadow: 0 0 10px var(--paper), 0 0 18px var(--paper);
   text-decoration: none;
 }
-.forest-pin span { display: inline-block; position: relative; }
+.forest-pin {
+  left: var(--forest-x);
+  transform: translateX(-50%);
+  top: 66%;
+  width: 23%;
+  height: 22%;
+}
+.landmark span { display: inline-block; position: relative; font-size: calc(var(--role-size) * .7); }
 .forest-pin span::after {
-  content: ''; position: absolute; top: 110%; left: 50%; height: min(6vw, 8svh);
+  content: ''; position: absolute; top: 110%; left: 50%; height: var(--pointer-length);
   border-left: 1px solid currentColor;
 }
 .forest-pin span::before {
-  content: ''; position: absolute; top: calc(110% + min(6vw, 8svh)); left: 50%;
+  top: calc(110% + var(--pointer-length)); left: 50%;
+}
+.forest-pin span::before, .journal-pin span::before, .peak-pin::before {
+  content: ''; position: absolute;
   width: .55rem; height: .55rem; border-radius: 50%; transform: translate(-45%, -50%);
   background: currentColor; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px currentColor;
 }
-.forest-pin:hover span { text-decoration: underline; }
+/* The pins and zoom origins share the same coordinates. The summit
+   includes the SVG overscan and the far ridge's vertical scale. */
+.home, .valley { --forest-x: 22%; --forest-y: 79%; --peak-x: 94.83%; --peak-y: 23.45%; }
+/* The near right bend at (700, 748), projected through the meadow layer. */
+.home, .valley {
+  --bend-x: 58.77%;
+  --bend-y: 92.35%;
+  --traveler-height: clamp(2.35rem, min(11vw, 8svh), 5.75rem);
+}
+/* Keep the traveler, line and label inside the same link. */
+.journal-pin {
+  --line: clamp(1rem, 12vw - 1.75rem, var(--pointer-length));
+  --label-inset: calc(var(--traveler-height) * .82 + max(.75rem, 1.5vw));
+  display: flex;
+  align-items: center;
+  left: calc(var(--bend-x) - var(--traveler-height) * .5);
+  top: calc(var(--bend-y) - var(--traveler-height) * .5);
+  transform: translateY(-50%);
+  min-height: max(44px, var(--traveler-height));
+  padding-left: var(--label-inset);
+  min-width: calc(var(--label-inset) + var(--line) + 3.35em);
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 12px var(--paper);
+}
+.journal-pin span { padding-left: calc(var(--line) + .3em); }
+.journal-pin span::before { top: 50%; left: 0; }
+.journal-pin span::after {
+  content: ''; position: absolute; top: 50%; left: 0;
+  width: var(--line); border-top: 1px solid;
+}
+.peak-pin {
+  --offset: calc(var(--peak-y) - max(5.25rem, min(12svh, 12%)));
+  z-index: 3;
+  top: var(--peak-y);
+  right: calc(100% - var(--peak-x));
+  height: max(2.35em, var(--offset));
+  min-width: 4.7em;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: .25em;
+}
+.peak-pin span { transform: translateX(min(40%, 3.7vw)); }
+.peak-pin::before { left: 100%; top: 0; }
+.peak-pin::after { content: ''; flex: 1; border-left: 1px solid; }
+.landmark:hover span { text-decoration: underline; }
 footer {
   position: relative; display: flex; flex-direction: column; justify-content: space-between;
   min-height: calc(var(--hero) * .7); padding: calc(var(--hero) * .27) 7% 2.5rem;
@@ -96,30 +161,41 @@ footer h2 { font-size: clamp(2.3rem, 4.2vw, 4rem); }
 footer p { max-width: min(49vw, 34rem); margin-bottom: 2rem; font-size: clamp(1rem, 1.5vw, 1.3rem); }
 .cottage { position: absolute; width: 28%; height: calc(var(--hero) * .27); top: calc(var(--hero) * .13); left: 62%; }
 .foot-links {
-  display: flex; gap: 1.6rem; border-top: 1px solid var(--rule); padding-top: 1.35rem;
-  font: .95rem/1.4 var(--sans);
+  display: flex; flex-wrap: wrap; gap: .25rem 1.6rem; list-style: none;
+  border-top: 1px solid var(--rule); margin: 0; padding: .8rem 0 0;
+  font: 600 .95rem/1.4 'Instrument Sans', var(--sans);
 }
-.foot-links a { color: inherit; text-decoration: none; }
+.foot-links a {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 44px;
+  color: inherit; text-decoration: none;
+}
+.foot-links svg { width: 1em; height: 1em; }
 .foot-links a:hover { text-decoration: underline; }
-.foot-links a:last-child { margin-left: auto; }
 @media (max-width: 760px) {
   header { gap: .6rem; padding: 0 4%; }
-  nav { font-size: clamp(.74rem, 3.25vw, .94rem); gap: 3vw; }
+  nav { font-size: clamp(.75rem, 3.85vw, 1.125rem); gap: 3vw; }
   .mark { font-size: 1.75rem; }
+}
+@media (orientation: landscape) and (max-height: 37rem) {
+  :root { --hero: max(20rem, 100svh); }
 }
 @media (max-width: 600px) and (orientation: portrait), (max-aspect-ratio: 9/10) {
   :root { --hero: clamp(37rem, 100svh, 202vw); }
+  .home, .valley { --forest-x: 24%; --forest-y: 85%; --peak-x: 94.69%; --peak-y: 32.12%; }
+  .home, .valley { --bend-x: 58.63%; --bend-y: 94.75%; }
+  .home { --role-size: 5.3vw; }
+  .peak-pin span { transform: none; }
   .hello { top: 21%; }
   .home h1 { font-size: min(14.6vw, 9svh); line-height: .97; }
   .home em { display: block; }
-  .hello p { margin-top: 4vw; font-size: 5.3vw; }
-  .forest-pin { left: 2%; width: 32%; top: 74%; }
-  .forest-pin span::after { height: 9vw; }
-  .forest-pin span::before { top: calc(110% + 9vw); }
+  .hello p { margin-top: 4vw; }
+  .forest-pin { width: 32%; top: 74%; }
+  .landmark { --pointer-length: 9vw; }
+  .journal-pin { font-size: min(1.4rem, 5.35vw); }
   footer { min-height: calc(var(--hero) * .75); padding-top: calc(var(--hero) * .33); }
   footer p { max-width: 100%; }
   .cottage { width: 43%; height: calc(var(--hero) * .19); top: calc(var(--hero) * .09); left: 54%; }
-  .foot-links { font-size: .875rem; gap: 1rem; }
+  .foot-links { font-size: .875rem; column-gap: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -37,7 +37,7 @@ export async function verifyPublishing(base, restart) {
     return { id: doc.id, bytes }
   }
 
-  for (const route of ['/', '/experience', '/journal', '/about']) {
+  for (const route of ['/', '/experience', '/journal']) {
     assert.match(await page(route), /<h1/)
   }
   const credentials = { email: 'owner@example.test', password: randomBytes(24).toString('hex') }
@@ -74,10 +74,10 @@ export async function verifyPublishing(base, restart) {
   await page(api + '?draft=true', 403)
   await page(url, 404)
   await page(url + '/diagram', 404)
-  // The static scene always has three lanterns, even with an empty catalog.
+  // Decorative lanterns should never create pretend projects or dead links.
   const empty = await page('/projects')
   assert.doesNotMatch(empty, /First draft/)
-  assert.equal(empty.split('id="projects-index"')[0].match(/Coming soon/g)?.length, 3)
+  assert.doesNotMatch(empty.split('id="projects-index"')[0], /Coming soon|href="\/projects\//)
 
   const first = await upload('teal')
   const second = await upload('gold')
@@ -111,10 +111,20 @@ export async function verifyPublishing(base, restart) {
   await restart()
   const single = await page('/projects')
   assert.match(single, /Example project/)
-  assert.equal(single.split('id="projects-index"')[0].match(/Coming soon/g)?.length, 2)
+  const planting = single.split('id="projects-index"')[0]
+  assert.doesNotMatch(planting, /Coming soon|Reset view/)
+  assert.equal(planting.match(/href="\/projects\//g)?.length, 1)
   const home = await page('/')
   assert.doesNotMatch(home, /Example project|class="follow"|class="feature"/)
-  assert.match(home, /class="forest-pin"[^>]*><span>Projects<\/span>/)
+  for (const label of ['Projects', 'Experience', 'Journal']) {
+    assert.ok(home.includes('href="/' + label.toLowerCase() + '"><span>' + label + '</span>'))
+  }
+  assert.match(home, /id="about"/)
+  assert.doesNotMatch(home, /Back to the valley|href="\/about"/)
+  assert.doesNotMatch(await page('/experience'), /Example Studio|Example Labs|Example Works|Sample timeline/)
+  for (const url of ['https://github.com/romkagribok', 'https://www.linkedin.com/in/rmarchuk/', 'https://x.com/romkagribok']) {
+    assert.ok(home.includes('href="' + url + '"'), url)
+  }
   const detail = await page(url)
   assert.match(detail, /A design tradeoff/)
   assert.match(detail, /teal architecture/)

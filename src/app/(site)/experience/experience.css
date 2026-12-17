@@ -1,0 +1,53 @@
+body:has(> .experience) header {
+  position: absolute;
+  inset: 0 0 auto;
+  color: #152f42;
+}
+.experience {
+  --ink: #192f40;
+  --paper: #f7fbfd;
+  --rule: #a7c6d4;
+  --drawing-width: 154%;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-x: clip;
+}
+.ascent {
+  position: relative;
+  /* The first 667 of 900 drawing units fit before the first scroll.
+     The remaining clouds continue behind the footer. */
+  height: 135svh;
+  background: linear-gradient(#76bde7, #bde3f8 27%, #e8f6ff 49%, var(--paper) 74%);
+}
+.summit-sun {
+  position: absolute;
+  top: 27.6%;
+  left: 56.7%;
+  transform: translate(-50%, -50%);
+  width: min(20vw, 34svh);
+  aspect-ratio: 1;
+}
+.summit {
+  position: absolute;
+  height: 100%;
+  width: var(--drawing-width);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.summit-heading { position: absolute; top: max(6.75rem, 11%); left: 6%; z-index: 1; }
+.summit-heading h1 { font-size: clamp(2.6rem, 6.1vw, 7rem); margin: 0; letter-spacing: -.06em; }
+.experience footer { min-height: 0; padding: 0 6% 3rem; margin-top: -20svh; }
+.experience footer h2 { letter-spacing: -.05em; margin-bottom: 2rem; }
+@media (max-width: 800px) {
+  .experience { --drawing-width: 158%; }
+  .summit-sun { top: 23.7%; left: 39%; width: 29vw; }
+  .summit-heading { top: 5.5rem; }
+  .summit-heading h1 { font-size: 9vw; }
+}
+
+@media (max-height: 540px) {
+  body:has(> .experience) header { height: 3.5rem; }
+  .summit-heading { top: 18svh; }
+  .summit-heading h1 { font-size: min(6vw, 10svh); }
+  .summit-sun { width: min(20vw, 32svh); }
+}

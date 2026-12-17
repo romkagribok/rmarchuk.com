@@ -2,7 +2,6 @@
 // remain available, including when a gesture starts over the canopy.
 export function turnOak(clearing: HTMLElement, wake: () => void, signal: AbortSignal) {
   const control = clearing.querySelector<HTMLElement>('.turn')!
-  const reset = clearing.querySelector<HTMLButtonElement>('.reset-view')!
   const circle = 2 * Math.PI
   let pointer: number | undefined
   let start = 0
@@ -15,21 +14,12 @@ export function turnOak(clearing: HTMLElement, wake: () => void, signal: AbortSi
     const degrees = ((Math.round((target * 360) / circle) % 360) + 360) % 360
     control.setAttribute('aria-valuenow', String(degrees))
     control.setAttribute('aria-valuetext', degrees + ' degrees')
-    reset.hidden = degrees === 0
     wake()
   }
   function restore() {
     // Unwind by the shortest path even after several full revolutions.
     turn(Math.round(angle / circle) * circle)
   }
-  reset.addEventListener(
-    'click',
-    () => {
-      control.focus({ preventScroll: true })
-      restore()
-    },
-    { signal },
-  )
   control.addEventListener(
     'keydown',
     (event) => {
@@ -83,9 +73,6 @@ export function turnOak(clearing: HTMLElement, wake: () => void, signal: AbortSi
     },
     { signal },
   )
-  signal.addEventListener('abort', () => {
-    reset.hidden = true
-  })
   return {
     restore,
     get moving() {

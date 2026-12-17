@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Navigation from './Navigation'
 import Valley from './valley/Valley'
 import './site.css'
+import './experience/experience.css'
 
 export const metadata: Metadata = {
   title: { default: 'Roman Marchuk', template: '%s · Roman Marchuk' },
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <Navigation />
         <Valley />
