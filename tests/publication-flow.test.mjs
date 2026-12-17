@@ -2,56 +2,14 @@
 // This process uses a unique database and temporary directories for both readers.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
-import pg from 'pg'
 import sharp from 'sharp'
 import { importProjects } from '../scripts/import-projects.ts'
 import { publish } from '../src/publishing/publish.ts'
+import { isolatedEditor } from './publishing.mjs'
 import { runReader } from './run-reader.mjs'
-
-async function isolatedEditor(t) {
-  const url = new URL(process.env.DATABASE_URL)
-  assert.equal(url.hostname, '127.0.0.1', 'Use local PostgreSQL for this test')
-  const db = new pg.Client({ connectionString: url.href })
-  const database = 'test_' + randomBytes(10).toString('hex')
-  const dir = await mkdtemp(join(tmpdir(), 'portfolio-flow-'))
-  let created = false
-  let cms
-  t.after(async () => {
-    try {
-      await cms?.destroy()
-      await cms?.db.pool.end()
-      if (created) await db.query('DROP DATABASE ' + database)
-    } finally {
-      await db.end()
-      await rm(dir, { recursive: true, force: true })
-    }
-  })
-  await db.connect()
-  await db.query('CREATE DATABASE ' + database)
-  created = true
-  url.pathname = '/' + database
-  Object.assign(process.env, {
-    NODE_ENV: 'production',
-    DATABASE_URL: url.href,
-    PAYLOAD_SECRET: randomBytes(32).toString('hex'),
-    DIAGRAM_DIRECTORY: join(dir, 'diagrams'),
-    PREVIEW_ROOT: join(dir, 'preview'),
-    PUBLISHED_ROOT: join(dir, 'published'),
-    STATUS_DIRECTORY: join(dir, 'status'),
-  })
-  await mkdir(process.env.DIAGRAM_DIRECTORY)
-  execFileSync('npm', ['run', 'payload', '--', 'migrate'], { stdio: 'inherit' })
-  // Load the Payload configuration only after replacing the source connection.
-  const { getPayload } = await import('payload')
-  const { default: config } = await import('../src/payload.config.ts')
-  cms = await getPayload({ config })
-  return cms
-}
 
 test('real editor, importer, publisher and two readers follow the same project lifecycle', { timeout: 90000 }, async t => {
   const cms = await isolatedEditor(t)

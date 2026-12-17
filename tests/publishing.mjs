@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import pg from 'pg'
 import sharp from 'sharp'
 
 export async function verifyPublishing(base, restart) {
@@ -54,11 +59,12 @@ export async function verifyPublishing(base, restart) {
   assert.equal(report.live, false)
   assert.equal(report.published.revision, 'last-good')
   assert.equal(report.previewURL, 'https://staging.example.test/projects')
-  for (const path of ['/api/users', '/api/users/first-register', '/api/projects', '/api/diagrams']) {
+  for (const path of ['/api/users', '/api/users/first-register', '/api/projects', '/api/diagrams', '/api/journal-entries']) {
     const response = await request(path, { anonymous: true, method: 'POST', body: credentials })
     assert.equal(response.status, 403, path)
   }
   await page('/api/projects?draft=true', 403)
+  await page('/api/journal-entries?draft=true', 403)
   const slug = 'example-project'
   const url = '/projects/' + slug
   const { doc } = await write('/api/projects?draft=true', { title: 'First draft', slug, _status: 'draft' })
@@ -172,4 +178,44 @@ export async function verifyPublishing(base, restart) {
   for (let number = 1; number <= 4; number++) {
     assert.ok(index.includes('href="/projects/work-' + number + '"'))
   }
+}
+
+export async function isolatedEditor(t) {
+  const url = new URL(process.env.DATABASE_URL)
+  assert.equal(url.hostname, '127.0.0.1', 'Use local PostgreSQL for this test')
+  const db = new pg.Client({ connectionString: url.href })
+  const database = 'test_' + randomBytes(10).toString('hex')
+  const dir = await mkdtemp(join(tmpdir(), 'portfolio-flow-'))
+  let created = false
+  let cms
+  t.after(async () => {
+    try {
+      await cms?.destroy()
+      await cms?.db.pool.end()
+      if (created) await db.query('DROP DATABASE ' + database)
+    } finally {
+      await db.end()
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+  await db.connect()
+  await db.query('CREATE DATABASE ' + database)
+  created = true
+  url.pathname = '/' + database
+  Object.assign(process.env, {
+    NODE_ENV: 'production',
+    DATABASE_URL: url.href,
+    PAYLOAD_SECRET: randomBytes(32).toString('hex'),
+    DIAGRAM_DIRECTORY: join(dir, 'diagrams'),
+    PREVIEW_ROOT: join(dir, 'preview'),
+    PUBLISHED_ROOT: join(dir, 'published'),
+    STATUS_DIRECTORY: join(dir, 'status'),
+  })
+  await mkdir(process.env.DIAGRAM_DIRECTORY)
+  execFileSync('npm', ['run', 'payload', '--', 'migrate'], { stdio: 'inherit' })
+  // Load the Payload configuration only after replacing the source connection.
+  const { getPayload } = await import('payload')
+  const { default: config } = await import('../src/payload.config.ts')
+  cms = await getPayload({ config })
+  return cms
 }

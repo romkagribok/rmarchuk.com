@@ -6,6 +6,7 @@ import test from 'node:test'
 import sharp from 'sharp'
 import { createSnapshot, parseSnapshot, sha256 } from '../src/publishing/manifest.ts'
 import { publish } from '../src/publishing/publish.ts'
+import { getJournalEntry, listJournalEntries, listProjects } from '../src/publishing/read.ts'
 
 const element = { version: 1, direction: null, format: '', indent: 0 }
 const text = { type: 'text', version: 1, text: 'Design tradeoffs', format: 0, private: 'excluded' }
@@ -15,6 +16,10 @@ const project = {
   diagram: { alt: 'Original diagram', filename: 'original.png', mimeType: 'image/png' },
   engineeringDecisions: { root: { ...element, type: 'root', children: [paragraph] } },
   demoType: 'none', demoURL: 'https://excluded.test/old-url', owner: 'excluded',
+}
+const journal = {
+  slug: 'first-entry', title: 'Published entry', publishedAt: '2026-12-15T00:00:00.000Z',
+  body: project.engineeringDecisions, _status: 'published', owner: 'excluded',
 }
 
 async function setup(t) {
@@ -35,6 +40,8 @@ async function setup(t) {
     published: [structuredClone(project)],
     preview: [{ ...structuredClone(project), _status: 'draft', title: 'Private title',
       diagram: { ...project.diagram, alt: 'Private diagram', filename: 'draft.png' } }],
+    journalPublished: [],
+    journalPreview: [],
     db: {
       async beginTransaction(options) {
         assert.deepEqual(options, { isolationLevel: 'repeatable read', accessMode: 'read only' })
@@ -43,15 +50,96 @@ async function setup(t) {
       async commitTransaction(id) { assert.equal(id, 'transaction-id') },
       async rollbackTransaction(id) { assert.equal(id, 'transaction-id') },
     },
-    async find({ draft, where, req, pagination }) {
+    async find({ collection, draft, where, req, pagination }) {
       assert.equal(req.transactionID, 'transaction-id')
       assert.equal(pagination, false)
       assert.deepEqual(where, draft ? undefined : { _status: { equals: 'published' } })
+      if (collection === 'journal-entries') {
+        return { docs: structuredClone(draft ? this.journalPreview : this.journalPublished) }
+      }
+      assert.equal(collection, 'projects')
       return { docs: structuredClone(draft ? this.preview : this.published) }
     },
   }
   return { read, cms, uploads, published, preview }
 }
+
+test('V1 keeps its revision and projects, then upgrades both mounts to V2', async t => {
+  const { cms, read, uploads, preview, published } = await setup(t)
+  const legacy = {}
+  const fixture = createSnapshot('published', [{
+    ...project, demoURL: null, repositoryURL: null,
+    diagram: {
+      alt: project.diagram.alt, mimeType: 'image/png', width: 8, height: 5,
+      hash: sha256(await readFile(join(uploads, 'original.png'))),
+    },
+  }])
+  for (const [view, root] of [['published', published], ['preview', preview]]) {
+    const content = { version: 1, view, projects: fixture.projects }
+    legacy[view] = { ...content, revision: sha256(JSON.stringify(content)) }
+    await mkdir(root)
+    await writeFile(join(root, 'current.json'), JSON.stringify(legacy[view]))
+    const old = await read(view)
+    assert.equal(old.version, 1)
+    assert.equal(old.revision, legacy[view].revision)
+    assert.deepEqual(old.journalEntries, [])
+  }
+  assert.throws(() => parseSnapshot({ ...legacy.published, projects: [] }, 'published'))
+  assert.throws(() => parseSnapshot(legacy.preview, 'published'))
+  for (const [name, value] of [['CONTENT_ROOT', published], ['CONTENT_VIEW', 'published']]) {
+    const old = process.env[name]
+    t.after(() => { if (old === undefined) delete process.env[name]; else process.env[name] = old })
+    process.env[name] = value
+  }
+  assert.deepEqual(await listJournalEntries(), [])
+  assert.equal(await getJournalEntry(journal.slug), null)
+  assert.equal((await listProjects())[0].slug, 'booksaver')
+
+  cms.journalPublished = [journal]
+  cms.journalPreview = [{ ...journal, title: 'Replacement draft', _status: 'draft' }]
+  const result = await publish(cms)
+  assert.equal(result.published.error, null)
+  assert.equal(result.preview.error, null)
+  assert.equal((await read('published')).version, 2)
+  assert.notEqual((await read('published')).revision, legacy.published.revision)
+  assert.deepEqual(await listJournalEntries(), [{ slug: journal.slug, title: journal.title, publishedAt: journal.publishedAt }])
+  assert.doesNotMatch(JSON.stringify(await getJournalEntry(journal.slug)), /excluded|Replacement/)
+  const draft = await read('preview')
+  assert.equal(draft.version, 2)
+  assert.equal(draft.journalEntries[0].title, 'Replacement draft')
+  const live = await read('published')
+  assert.throws(() => parseSnapshot({ ...live, journalEntries: [] }, 'published'))
+  assert.throws(() => parseSnapshot({ ...live, journalEntries: undefined }, 'published'))
+})
+
+test('Journal drafts, corrupt published data and withdrawal preserve the other content', async t => {
+  const { cms, read } = await setup(t)
+  cms.journalPublished = [journal, { ...journal, slug: 'later', publishedAt: '2026-12-16T00:00:00.000Z' }]
+  cms.journalPreview = [...cms.journalPublished, { slug: 'incomplete' }, { body: journal.body }]
+  const status = await publish(cms)
+  assert.equal(status.published.error, null)
+  assert.equal(status.preview.skipped, 1)
+  const good = await read('published')
+  assert.deepEqual(good.journalEntries.map(entry => entry.slug), ['later', 'first-entry'])
+  const draft = (await read('preview')).journalEntries.at(-1)
+  assert.deepEqual(draft, { slug: 'incomplete', title: 'incomplete', publishedAt: null, body: null })
+  for (const bad of [
+    { body: { root: { ...journal.body.root, children: [{ ...paragraph, children: [{ ...text, text: ' ' }] }] } } },
+    { body: { root: { ...journal.body.root, children: [{ type: 'upload', version: 1 }] } } },
+    { publishedAt: '2026-02-31T00:00:00.000Z' },
+    { _status: 'draft' },
+    { publishedAt: null },
+  ]) {
+    cms.journalPublished = [{ ...journal, ...bad }]
+    assert.ok((await publish(cms)).published.error)
+    assert.deepEqual(await read('published'), good)
+  }
+  cms.journalPublished = []
+  assert.equal((await publish(cms)).published.error, null)
+  const withdrawn = await read('published')
+  assert.deepEqual(withdrawn.journalEntries, [])
+  assert.deepEqual(withdrawn.projects, good.projects)
+})
 
 test('a published revision and replacement draft remain separate and repeatable', async t => {
   const { cms, read, published, preview, uploads } = await setup(t)

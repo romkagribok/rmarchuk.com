@@ -30,7 +30,7 @@ export function PublicationStatus() {
     <aside style={{ margin: '1.5rem 0', lineHeight: 1.5 }}>
       <strong>{report?.live ? 'Public site' : 'Private rehearsal'}</strong>
       {report && !report.live && <p>Publish updates the private candidate only. Visitors still see the original site.</p>}
-      {failed && <p role="alert">Publishing is delayed. Earlier content may still be visible, including withdrawn projects. Check the publisher.</p>}
+      {failed && <p role="alert">Publishing is delayed. Earlier content may still be visible, including withdrawn projects and Journal entries. Check the publisher.</p>}
       {report && <>
         <a href={report.previewURL} target="_blank" rel="noreferrer">Open staging ↗</a>
         {report.preview.error && <p role="alert">Preview update failed. Retrying.</p>}

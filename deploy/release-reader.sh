@@ -35,11 +35,18 @@ const manifest = JSON.parse(await readFile('/content/current.json', 'utf8'))
 const health = await (await get('/health')).json()
 assert.equal(manifest.view, process.argv[2])
 assert.match(manifest.revision, /^[a-f0-9]{64}$/)
-assert.deepEqual(health, { view: manifest.view, revision: manifest.revision, format: 1 })
+assert.ok(manifest.version === 1 || manifest.version === 2)
+assert.deepEqual(health, { view: manifest.view, revision: manifest.revision, format: manifest.version })
 await get('/')
 await get('/projects')
+await get('/journal')
+await get('/journal/invalid_slug', 404)
 await get('/admin', 404)
 await get('/api/projects', 404)
+await get('/api/journal-entries', 404)
+if (manifest.version === 2 && manifest.journalEntries.length) {
+  await get('/journal/' + manifest.journalEntries[0].slug)
+}
 const sample = manifest.projects.find(p => p.diagram)
 if (sample) {
   const path = '/projects/' + sample.slug

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import JournalMotion from './JournalMotion'
 import Navigation from './Navigation'
 import Valley from './valley/Valley'
 import './site.css'
@@ -15,7 +16,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <Navigation />
         <Valley />
-        {children}
+        <JournalMotion>{children}</JournalMotion>
       </body>
     </html>
   )

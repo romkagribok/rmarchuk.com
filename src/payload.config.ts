@@ -5,6 +5,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { owner } from './collections/access'
 import { diagrams } from './collections/diagrams'
+import { journalEntries } from './collections/journal-entries'
 import { projects } from './collections/projects'
 
 const { DATABASE_URL, PAYLOAD_SECRET } = process.env
@@ -43,5 +44,6 @@ export default buildConfig({
     },
     diagrams,
     projects,
+    journalEntries,
   ],
 })

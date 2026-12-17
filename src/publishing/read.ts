@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { cache } from 'react'
-import { parseSnapshot, sha256 } from './manifest'
+import { journalSummary, parseSnapshot, sha256 } from './manifest'
 
 // React's request cache pins metadata and page rendering to the same revision.
 // The mount and view come exclusively from the deployment, never the request.
@@ -22,6 +22,16 @@ export async function listProjects() {
 export async function getProject(slug: string) {
   const { snapshot } = await currentSnapshot()
   return snapshot.projects.find(project => project.slug === slug) ?? null
+}
+
+export async function listJournalEntries() {
+  const { snapshot } = await currentSnapshot()
+  return snapshot.journalEntries.map(journalSummary)
+}
+
+export async function getJournalEntry(slug: string) {
+  const { snapshot } = await currentSnapshot()
+  return snapshot.journalEntries.find(entry => entry.slug === slug) ?? null
 }
 
 export async function readDiagram(slug: string) {
