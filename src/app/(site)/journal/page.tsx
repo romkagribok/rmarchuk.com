@@ -1,16 +1,21 @@
-export const metadata = { title: 'Journal' }
+import Link from 'next/link'
+import { listJournalEntries } from '@/journal'
 
-export default function Journal() {
+export const metadata = { title: 'Journal' }
+export const dynamic = 'force-dynamic'
+
+export default async function Journal() {
+  const entries = await listJournalEntries()
   return (
     <main className="page notes">
-      <small>Coming soon</small>
       <h1>Journal</h1>
-      <p>Occasional notes on software, design and the things I learn along the way.</p>
-      <section id="valley">
-        <small>First entry · Coming soon</small>
-        <h2>Drawing a valley with code</h2>
-        <p>How a few lines of math became an engraved landscape, and why the path leads to a cottage.</p>
-      </section>
+      {entries.length ? (
+        <ol className="index">
+          {entries.map(({ slug, title }) => (
+            <li key={slug}><Link href={`/journal/${slug}`}>{title}</Link></li>
+          ))}
+        </ol>
+      ) : <p>No entries yet.</p>}
     </main>
   )
 }

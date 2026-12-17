@@ -4,26 +4,32 @@ import { basename, isAbsolute, join, sep } from 'node:path'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 import type { Project } from '../payload-types'
-import { article, createSnapshot, parseSnapshot, sha256, validSlug, validURL } from './manifest'
-import type { Snapshot, SnapshotDiagram, SnapshotProject, View } from './manifest'
+import { article, createSnapshot, journalEntry, parseSnapshot, sha256, validSlug, validURL } from './manifest'
+import type { Snapshot, SnapshotDiagram, SnapshotJournalEntry, SnapshotProject, View } from './manifest'
 
 type Status = { revision: string | null; error: string | null; skipped: number }
 export type PublicationStatus = Record<View, Status>
 
-// Both project revisions and populated diagram records come from one committed
-// database snapshot. Uploads are immutable, so file IO can follow the commit.
-async function projects(cms: Payload, view: View) {
+// Projects, diagrams and Journal entries come from the same database snapshot.
+// Uploads are immutable, so file IO can follow the commit.
+async function content(cms: Payload, view: View) {
   const transactionID = await cms.db.beginTransaction({ isolationLevel: 'repeatable read', accessMode: 'read only' })
   if (transactionID == null) throw new Error('Transactions required')
   try {
-    const { docs } = await cms.find({
-      collection: 'projects', pagination: false, depth: 1, sort: ['-createdAt', 'id'],
+    const options = {
+      pagination: false as const,
       overrideAccess: true, req: { transactionID },
       draft: view === 'preview',
       where: view === 'published' ? { _status: { equals: 'published' } } : undefined,
+    }
+    const projects = await cms.find({
+      ...options, collection: 'projects', depth: 1, sort: ['-createdAt', 'id'],
+    })
+    const journal = await cms.find({
+      ...options, collection: 'journal-entries', depth: 0, sort: 'id',
     })
     await cms.db.commitTransaction(transactionID)
-    return docs
+    return { projects: projects.docs, journal: journal.docs }
   } catch (error) {
     await cms.db.rollbackTransaction(transactionID)
     throw error
@@ -53,14 +59,17 @@ async function loadImage(image: Project['diagram'], uploads: string, media: Map<
 }
 
 async function collect(cms: Payload, view: View, uploads: string) {
-  const entries: SnapshotProject[] = []
+  const { projects, journal } = await content(cms, view)
+  const projectEntries: SnapshotProject[] = []
+  const journalEntries: SnapshotJournalEntry[] = []
   const media = new Map<string, Buffer>()
-  const seen = new Set<string>()
+  const projectSlugs = new Set<string>()
+  const journalSlugs = new Set<string>()
   let skipped = 0
-  for (const doc of await projects(cms, view)) {
+  for (const doc of projects) {
     try {
       if (view === 'published' && doc._status !== 'published') throw new Error('Unexpected draft')
-      if (!validSlug(doc.slug) || seen.has(doc.slug)) throw new Error('Missing or duplicate slug')
+      if (!validSlug(doc.slug) || projectSlugs.has(doc.slug)) throw new Error('Missing or duplicate slug')
       const demoType = doc.demoType ?? 'none'
       const demoURL = demoType === 'none' ? null : doc.demoURL || null
       const repositoryURL = doc.repositoryURL || null
@@ -76,8 +85,8 @@ async function collect(cms: Payload, view: View, uploads: string) {
         repositoryURL: validURL(repositoryURL) ? repositoryURL : null,
         diagram: doc.diagram ? await loadImage(doc.diagram, uploads, media) : null,
       }
-      entries.push(entry)
-      seen.add(doc.slug)
+      projectEntries.push(entry)
+      projectSlugs.add(doc.slug)
     } catch (error) {
       // An incomplete draft should never suppress the other previews. A broken
       // published entry must keep the previous complete public view in service.
@@ -85,7 +94,24 @@ async function collect(cms: Payload, view: View, uploads: string) {
       skipped++
     }
   }
-  return { snapshot: createSnapshot(view, entries), media, skipped }
+  for (const doc of journal) {
+    try {
+      if (view === 'published' && doc._status !== 'published') throw new Error('Unexpected draft')
+      const entry = journalEntry({
+        slug: doc.slug,
+        title: doc.title?.trim() || (view === 'preview' ? doc.slug : ''),
+        publishedAt: doc.publishedAt ?? null,
+        body: doc.body ?? null,
+      }, view)
+      if (journalSlugs.has(entry.slug)) throw new Error('Duplicate Journal slug')
+      journalEntries.push(entry)
+      journalSlugs.add(entry.slug)
+    } catch (error) {
+      if (view === 'published') throw error
+      skipped++
+    }
+  }
+  return { snapshot: createSnapshot(view, projectEntries, journalEntries), media, skipped }
 }
 
 async function current(root: string, view: View) {
@@ -157,7 +183,7 @@ async function refresh(cms: Payload, root: string, uploads: string, view: View):
   try {
     const previous = await current(root, view)
     revision = previous?.revision ?? null
-    failure = 'Cannot build snapshot. Check database, project fields and media.'
+    failure = 'Cannot build snapshot. Check the database, project and Journal fields, and media.'
     const { snapshot, media, skipped } = await collect(cms, view, uploads)
     failure = 'Cannot install the new snapshot. Check available storage and permissions.'
     if (snapshot.revision !== revision || !(await intact(root, revision, media))) {

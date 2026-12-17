@@ -50,10 +50,10 @@ broken=$(image_id broken)
 
 seed() {
   docker run -i --rm --network none --user 0 -v "$prefix-$1:/content" --entrypoint node \
-    "$original" --input-type=module - "$1" "${2:-}" <<'NODE'
+    "$original" --input-type=module - "$1" "${2:-}" "${3:-1}" <<'NODE'
 import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const [, , view, state] = process.argv
+const [, , view, state, format] = process.argv
 const digest = data => createHash('sha256').update(data).digest('hex')
 const bytes = Buffer.from('diagram fixture for ' + view)
 const layout = { version: 1, direction: null, format: '', indent: 0 }
@@ -65,9 +65,20 @@ const project = {
   ] } },
   demoType: 'none', demoURL: null, repositoryURL: null,
 }
-const content = { version: 1, view, projects: state === 'withdrawn' ? [] : [project] }
+const withdrawn = state === 'withdrawn'
+const content = { version: Number(format), view, projects: withdrawn ? [] : [project] }
+if (content.version === 2) {
+  content.journalEntries = withdrawn ? [] : [{
+    slug: 'entry', title: 'Journal fixture', publishedAt: '2026-12-15T00:00:00.000Z',
+    body: { root: { type: 'root', ...layout, children: [
+      { type: 'paragraph', ...layout, children: [
+        { type: 'text', version: 1, text: 'Reader test', format: 0 },
+      ] },
+    ] } },
+  }]
+}
 const revision = digest(JSON.stringify(content))
-mkdirSync('/content/' + revision)
+mkdirSync('/content/' + revision, { recursive: true })
 writeFileSync('/content/' + revision + '/' + project.diagram.hash, bytes)
 writeFileSync('/content/current.json', JSON.stringify({ ...content, revision }))
 NODE
@@ -97,12 +108,16 @@ echo 'PASS separate mounts, stale approvals, invalid IDs and release lock'
 release_reader promote "$variant"
 [[ $(image_id previous) == "$original" ]]
 reject rollback "$variant"
+seed preview active 2
+seed published active 2
+ready preview "$variant"
+ready candidate "$variant"
 docker stop --time 3 "$prefix-candidate" >/dev/null
-seed published withdrawn
+seed published withdrawn 2
 release_reader rollback "$original"
 [[ $(image_id previous) == "$variant" ]]
 docker exec "$prefix-candidate" node --input-type=module -e '
-  for (const route of ["/projects/example", "/projects/example/diagram", "/projects/example/diagram.png"]) {
+  for (const route of ["/projects/example", "/projects/example/diagram", "/projects/example/diagram.png", "/journal/entry"]) {
     if ((await fetch("http://127.0.0.1:3000" + route)).status !== 404) process.exit(1)
   }'
 ready preview "$variant"

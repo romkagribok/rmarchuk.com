@@ -71,6 +71,19 @@ PostgreSQL stores documents and revisions in the Compose volume. Keep the
 `.local/diagrams` directory with that data when moving or backing up a checkout.
 Development data stays on this Mac. Use the hosted editor for real content.
 
+### Write a Journal entry
+
+After applying the Journal migration locally, open **Journal Entries** in Payload.
+Save a draft with a title, a unique lowercase slug and a rich-text body. Publishing
+requires readable text. The first publication date is automatic and stays the same
+when you edit or republish the entry. The index at `/journal` lists the newest
+publications first. Each article has its own `/journal/<slug>` URL.
+
+The local editor's site routes show only publications. The separate hosted
+preview can show drafts once the [Journal upgrade](deploy/publishing.md#journal-upgrade)
+is installed. The static export displays an empty Journal. Do not enter real content
+in a disposable local database expecting it to transfer to the hosted editor.
+
 ### Verify locally
 
 With the same environment, stop the dev server and run `npm run typecheck`,
