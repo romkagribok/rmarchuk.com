@@ -1,8 +1,9 @@
 ---
 id: portfolio
 title: Publish and maintain Roman’s portfolio
-status: in_progress
+status: completed
 created: 2026-12-13T15:01:48Z
+completed_at: 2026-12-17T01:07:19.355Z
 ---
 
 # Intent: Publish and maintain Roman’s portfolio

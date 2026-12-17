@@ -202,11 +202,13 @@ intents:
         completed_at: 2026-12-15T23:29:38Z
       - id: remaining-sections
         title: Add the remaining portfolio sections
-        status: pending
+        status: completed
         complexity: high
         mode: confirm
         depends_on:
           - public-projects
+        run_id: run-portfolio-finish-001
+        completed_at: 2026-12-17T01:07:19.349Z
   - id: experience-visuals
     title: Follow Roman’s experience down the mountain
     status: completed
@@ -410,3 +412,11 @@ runs:
           mode: confirm
       started: 2026-12-15T23:28:43Z
       completed: 2026-12-15T23:29:38Z
+    - id: run-portfolio-finish-001
+      scope: single
+      work_items:
+        - id: remaining-sections
+          intent: portfolio
+          mode: confirm
+      started: 2026-12-15T23:56:22.348Z
+      completed: 2026-12-17T01:07:19.349Z
