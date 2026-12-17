@@ -1,7 +1,8 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { notFound } from 'next/navigation'
 import { getJournalEntry } from '@/journal'
-import Link from 'next/link'
+import { JournalArticle } from '../JournalBook'
+import '../journal.css'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ slug: string }> }
@@ -16,12 +17,8 @@ export default async function Entry({ params }: Props) {
   const entry = await getJournalEntry((await params).slug)
   if (!entry) notFound()
   return (
-    <main className="page notes">
-      <Link href="/journal">← Contents</Link>
-      <article>
-        <h1>{entry.title}</h1>
-        {entry.body && <RichText data={entry.body} />}
-      </article>
-    </main>
+    <JournalArticle title={entry.title} publishedAt={entry.publishedAt}>
+      {entry.body && <RichText data={entry.body} />}
+    </JournalArticle>
   )
 }

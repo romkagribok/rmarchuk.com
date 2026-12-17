@@ -24,6 +24,7 @@ for page in about experience journal; do
   cp "$site/$page/page.tsx" "$app/$page/"
 done
 mkdir "$app/journal/[slug]"
+cp "$site"/journal/Journal*.tsx "$site"/journal/journal.css "$app/journal/"
 cp "$site/journal/[slug]/page.tsx" "$app/journal/[slug]/"
 cp "$site"/valley/*.ts "$site"/valley/*.tsx "$site"/valley/*.css "$app/valley/"
 cp "$site"/projects/*.tsx "$site"/projects/*.css "$app/projects/"

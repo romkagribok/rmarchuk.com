@@ -12,6 +12,7 @@ cp docs/projects/booksaver/booksaver-architecture.png "$build/public/projects/bo
 cp -R "$site"/*.tsx "$site"/*.css "$site"/icon.svg "$site"/about "$site"/experience "$site"/valley "$app/"
 cp -R "$site"/projects/Project*.tsx "$site"/projects/TrailFox.tsx "$site"/projects/projects.css "$site"/projects/tree "$app/projects/"
 cp -R deploy/public/. "$app/"
+cp "$site"/journal/Journal*.tsx "$site"/journal/journal.css "$app/journal/"
 echo "export default { output: 'export', images: { unoptimized: true } }" > "$build/next.config.mjs"
 node_modules/.bin/next build "$build"
 mkdir "$build/image"
