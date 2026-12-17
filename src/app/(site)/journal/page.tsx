@@ -1,16 +1,10 @@
-export const metadata = { title: 'Journal' }
+import { listJournalEntries } from '@/journal'
+import { JournalIndex } from './JournalBook'
+import './journal.css'
 
-export default function Journal() {
-  return (
-    <main className="page notes">
-      <small>Coming soon</small>
-      <h1>Journal</h1>
-      <p>Occasional notes on software, design and the things I learn along the way.</p>
-      <section id="valley">
-        <small>First entry · Coming soon</small>
-        <h2>Drawing a valley with code</h2>
-        <p>How a few lines of math became an engraved landscape, and why the path leads to a cottage.</p>
-      </section>
-    </main>
-  )
+export const metadata = { title: 'Journal' }
+export const dynamic = 'force-dynamic'
+
+export default async function Journal() {
+  return <JournalIndex entries={await listJournalEntries()} />
 }

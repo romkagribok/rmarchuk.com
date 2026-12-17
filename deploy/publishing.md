@@ -1,4 +1,4 @@
-# Private project publishing on the home server
+# Private portfolio publishing on the home server
 
 The editor, preview and private candidate run from `/opt/srv/rmarchuk-publishing`.
 Production continues to use the static Phase 1 container. No command in this
@@ -19,6 +19,32 @@ staging while the candidate keeps the published version. If a refresh fails,
 the previous complete snapshot stays available. A delay after a withdrawal
 means earlier content may still be readable. Check the status panel and the
 affected URLs after recovery.
+
+## Journal upgrade
+
+This is a planned upgrade for an existing Projects installation. It does not
+change which service handles public traffic.
+
+1. Rehearse with a restored backup and record the existing editor, publisher
+   and reader image IDs. Check the current published project and diagram.
+2. Install the updated reader release helper. Stage and promote a reader that
+   accepts both snapshot formats while the old publisher still writes version 1.
+   Verify both readers, including the empty Journal and an existing diagram.
+   Keep a tested version 2 compatible reader for rollback.
+3. Pause editing and the old publisher, take a fresh verified backup and apply
+   the new editor image's Payload migration. It adds Journal entry and version
+   tables and a lock relation to the existing database. It does not seed articles
+   or replace project data. Recreating the database or replaying the initial
+   project import is unnecessary.
+4. Start the updated editor and publisher. Verify that both health responses
+   report format 2 and that the old project and diagram still load. Check a
+   draft in the private staging Journal, publish it to the private candidate,
+   then withdraw it and check the index and direct URL. A slug is required for
+   preview. Empty drafts can be saved in the editor without appearing there.
+5. After the first version 2 write, a version 1 only reader cannot serve that
+   volume. Roll back to a compatible image with the current content. If a
+   database restore is needed, reconcile any later edits and withdrawals
+   before switching volumes. The down migration drops Journal data.
 
 ## Build and install
 

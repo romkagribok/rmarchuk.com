@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import sharp from 'sharp'
-import { createSnapshot } from '../src/publishing/manifest.ts'
+import { createSnapshot, sha256 } from '../src/publishing/manifest.ts'
 import { runReader } from './run-reader.mjs'
 
 async function example(title, color) {
@@ -28,11 +28,15 @@ async function example(title, color) {
   return { project, bytes }
 }
 
-async function install(root, view, fixture) {
-  const snapshot = createSnapshot(view, fixture ? [fixture.project] : [])
+async function install(root, view, fixture, { legacy = false, journalEntries = [] } = {}) {
+  let snapshot = createSnapshot(view, fixture ? [fixture.project] : [], journalEntries)
+  if (legacy) {
+    const content = { version: 1, view, projects: snapshot.projects }
+    snapshot = { ...content, revision: sha256(JSON.stringify(content)) }
+  }
   if (fixture?.project.diagram) {
     const dir = join(root, snapshot.revision)
-    await mkdir(dir)
+    await mkdir(dir, { recursive: true })
     await writeFile(join(dir, fixture.project.diagram.hash), fixture.bytes)
   }
   await writeFile(join(root, 'next.json'), JSON.stringify(snapshot))
@@ -49,8 +53,14 @@ test('reader serves one mounted view, updates without a build and fails closed',
   await mkdir(preview)
   const original = await example('Original', 'red')
   const draft = await example('Private revision', 'blue')
-  const first = await install(published, 'published', original)
-  await install(preview, 'preview', draft)
+  const journalPath = '/journal/real-entry'
+  const entry = {
+    slug: 'real-entry', title: 'Published Journal fixture', publishedAt: '2026-12-15T00:00:00.000Z',
+    body: original.project.engineeringDecisions,
+  }
+  const replacement = { ...entry, title: 'Draft Journal fixture', body: draft.project.engineeringDecisions }
+  const first = await install(published, 'published', original, { legacy: true })
+  const second = await install(preview, 'preview', draft, { journalEntries: [replacement] })
   const live = await runReader(t, published, 'published')
   const staging = await runReader(t, preview, 'preview')
   const article = '/projects/booksaver'
@@ -58,6 +68,11 @@ test('reader serves one mounted view, updates without a build and fails closed',
   const health = await live('/health')
   assert.deepEqual(await health.json(), { view: 'published', format: 1, revision: first.revision })
   assert.match(health.headers.get('cache-control'), /no-store/)
+  assert.deepEqual(await (await staging('/health')).json(), { view: 'preview', format: 2, revision: second.revision })
+  assert.equal((await live('/journal')).status, 200)
+  assert.equal((await live(journalPath + '?draft=true', { Cookie: 'preview=true' })).status, 404)
+  assert.match(await (await staging('/journal')).text(), /Draft Journal fixture/)
+  assert.match(await (await staging(journalPath)).text(), /Private revision decisions/)
 
   for (const path of ['/projects', article]) {
     assert.match(await (await staging(path)).text(), /Private revision/)
@@ -81,7 +96,7 @@ test('reader serves one mounted view, updates without a build and fails closed',
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), original.bytes)
     assert.deepEqual(Buffer.from(await (await staging(path)).arrayBuffer()), draft.bytes)
   }
-  for (const path of ['/admin', '/api/projects', '/api/users/first-register', '/current.json',
+  for (const path of ['/admin', '/api/projects', '/api/journal-entries', '/api/users/first-register', '/current.json',
     '/' + first.revision + '/' + original.project.diagram.hash,
     '/_next/image?url=%2Fprojects%2Fbooksaver%2Fdiagram&w=640&q=75']) {
     assert.equal((await live(path)).status, 404, path)
@@ -92,11 +107,14 @@ test('reader serves one mounted view, updates without a build and fails closed',
   assert.match(await (await staging(article)).text(), /Coming soon/)
   assert.equal((await staging(diagrams[0])).status, 404)
 
-  await install(published, 'published', draft)
+  await install(published, 'published', draft, { journalEntries: [entry] })
   assert.match(await (await live(article)).text(), /Private revision decisions/)
+  assert.match(await (await live('/journal')).text(), /Published Journal fixture/)
+  assert.match(await (await live(journalPath)).text(), /Original decisions/)
+  assert.doesNotMatch(await (await live('/journal')).text(), /Draft Journal fixture/)
   await install(published, 'published', null)
   assert.doesNotMatch(await (await live('/projects')).text(), /Private revision/)
-  for (const path of [article, ...diagrams]) assert.equal((await live(path)).status, 404, path)
+  for (const path of [article, ...diagrams, journalPath]) assert.equal((await live(path)).status, 404, path)
 
   // Simulate a preview volume accidentally mounted in the public reader.
   await install(published, 'preview', { project: incomplete })

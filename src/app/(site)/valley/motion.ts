@@ -3,14 +3,40 @@ import { engrave } from './engrave'
 type Flight = { a: number; b: number; t: number; group: SVGPathElement[] }
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v))
 
-export function mountValley(frame: HTMLElement, home: boolean) {
+// Keep one engraving across routes. A hidden section has no layout box,
+// so use the same viewport breakpoint as the home landmarks.
+function prepareScene(scene: SVGSVGElement, small: boolean, home: boolean) {
+  const size = (small ? 'compact' : 'wide') + (home ? '-home' : '')
+  if (scene.dataset.size === size) return
+  engrave(scene, small, home)
+  scene.dataset.size = size
+}
+
+export function warmValley(frame: HTMLElement) {
+  const scene = frame.querySelector<SVGSVGElement>('.scene')!
+  const compact = matchMedia('(max-width: 600px) and (orientation: portrait), (max-aspect-ratio: 9/10)')
+  const prepare = () => {
+    // The traveler is a CSS background, normally fetched only on reveal.
+    if (!scene.dataset.size?.endsWith('-home')) new Image().src = '/traveler.svg'
+    prepareScene(scene, compact.matches, true)
+  }
+  if (window.requestIdleCallback) {
+    const id = window.requestIdleCallback(prepare)
+    return () => window.cancelIdleCallback(id)
+  }
+  const timer = window.setTimeout(prepare, 150)
+  return () => window.clearTimeout(timer)
+}
+
+export function mountValley(frame: HTMLElement, home: boolean, returning: boolean) {
   const scene = frame.querySelector<SVGSVGElement>('.scene')!
   const field = frame.querySelector<HTMLButtonElement>('.meadow')
+  const traveler = frame.querySelector<HTMLElement>('.traveler')!
   const clouds = frame.querySelector<HTMLElement>('.clouds')!
   const flock = frame.querySelector<SVGSVGElement>('.flock')!
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const lightMotion = matchMedia('(pointer: coarse), (max-width: 760px)')
-  const motion = () => home && !reduce.matches
+  const motion = () => home && !reduce.matches && !frame.hasAttribute('data-journey')
   const events = new AbortController()
   const { signal } = events
   let width = 0, height = 0
@@ -18,7 +44,7 @@ export function mountValley(frame: HTMLElement, home: boolean) {
   let layers: SVGGElement[] = []
   let flight: Flight | null = null
   let raf = 0,
-    start = 0,
+    start = -Infinity,
     x = 0.5,
     y = 0.72,
     tx = 0.5,
@@ -33,14 +59,10 @@ export function mountValley(frame: HTMLElement, home: boolean) {
     const narrow = width / height <= 0.9 || (width <= 600 && width <= height)
     if (small !== narrow) {
       small = narrow
-      const size = (small ? 'compact' : 'wide') + (home ? '-home' : '')
-      if (scene.dataset.size !== size) {
-        engrave(scene, small, home)
-        scene.dataset.size = size
-      }
+      prepareScene(scene, small, home)
       layers = Array.from(scene.querySelectorAll('[data-layer]'))
+      paint(0)
     }
-    paint(0)
     flock.setAttribute('viewBox', '0 0 ' + width + ' ' + height)
   }
   function paint(open: number) {
@@ -50,6 +72,10 @@ export function mountValley(frame: HTMLElement, home: boolean) {
       const sx = 1.006
       const move = (x - 0.5) * [2, 4, 9, 13, 17][i],
         lift = (y - 0.72) * [1, 3, 4, 5, 7][i]
+      if (home && i === 4) {
+        // Match the road's parallax, including the scene's 3% overscan.
+        traveler.style.translate = `${move * width * 1.03 / (small ? 660 : 1200)}px ${lift * height / (small ? 1180 : 810)}px`
+      }
       el.setAttribute(
         'transform',
         'translate(' + (move - 2) + ' ' + (dy + (1 - sy) * 540 + lift) + ' ) scale(' + sx + ' ' + sy + ')',
@@ -188,7 +214,9 @@ export function mountValley(frame: HTMLElement, home: boolean) {
     reduce.addEventListener('change', reset, { signal })
     lightMotion.addEventListener('change', reset, { signal })
   }
-  reset()
+  // A journey already brings the valley into view. Replaying the initial
+  // arrival here would invalidate every engraving layer during the zoom.
+  if (!returning) reset()
 
   return () => {
     events.abort()

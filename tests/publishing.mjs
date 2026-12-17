@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import pg from 'pg'
 import sharp from 'sharp'
 
 export async function verifyPublishing(base, restart) {
@@ -37,7 +42,7 @@ export async function verifyPublishing(base, restart) {
     return { id: doc.id, bytes }
   }
 
-  for (const route of ['/', '/experience', '/journal', '/about']) {
+  for (const route of ['/', '/experience', '/journal']) {
     assert.match(await page(route), /<h1/)
   }
   const credentials = { email: 'owner@example.test', password: randomBytes(24).toString('hex') }
@@ -54,11 +59,12 @@ export async function verifyPublishing(base, restart) {
   assert.equal(report.live, false)
   assert.equal(report.published.revision, 'last-good')
   assert.equal(report.previewURL, 'https://staging.example.test/projects')
-  for (const path of ['/api/users', '/api/users/first-register', '/api/projects', '/api/diagrams']) {
+  for (const path of ['/api/users', '/api/users/first-register', '/api/projects', '/api/diagrams', '/api/journal-entries']) {
     const response = await request(path, { anonymous: true, method: 'POST', body: credentials })
     assert.equal(response.status, 403, path)
   }
   await page('/api/projects?draft=true', 403)
+  await page('/api/journal-entries?draft=true', 403)
   const slug = 'example-project'
   const url = '/projects/' + slug
   const { doc } = await write('/api/projects?draft=true', { title: 'First draft', slug, _status: 'draft' })
@@ -74,10 +80,10 @@ export async function verifyPublishing(base, restart) {
   await page(api + '?draft=true', 403)
   await page(url, 404)
   await page(url + '/diagram', 404)
-  // The static scene always has three lanterns, even with an empty catalog.
+  // Decorative lanterns should never create pretend projects or dead links.
   const empty = await page('/projects')
   assert.doesNotMatch(empty, /First draft/)
-  assert.equal(empty.split('id="projects-index"')[0].match(/Coming soon/g)?.length, 3)
+  assert.doesNotMatch(empty.split('id="projects-index"')[0], /Coming soon|href="\/projects\//)
 
   const first = await upload('teal')
   const second = await upload('gold')
@@ -111,10 +117,20 @@ export async function verifyPublishing(base, restart) {
   await restart()
   const single = await page('/projects')
   assert.match(single, /Example project/)
-  assert.equal(single.split('id="projects-index"')[0].match(/Coming soon/g)?.length, 2)
+  const planting = single.split('id="projects-index"')[0]
+  assert.doesNotMatch(planting, /Coming soon|Reset view/)
+  assert.equal(planting.match(/href="\/projects\//g)?.length, 1)
   const home = await page('/')
   assert.doesNotMatch(home, /Example project|class="follow"|class="feature"/)
-  assert.match(home, /class="forest-pin"[^>]*><span>Projects<\/span>/)
+  for (const label of ['Projects', 'Experience', 'Journal']) {
+    assert.ok(home.includes('href="/' + label.toLowerCase() + '"><span>' + label + '</span>'))
+  }
+  assert.match(home, /id="about"/)
+  assert.doesNotMatch(home, /Back to the valley|href="\/about"/)
+  assert.doesNotMatch(await page('/experience'), /Example Studio|Example Labs|Example Works|Sample timeline/)
+  for (const url of ['https://github.com/romkagribok', 'https://www.linkedin.com/in/rmarchuk/', 'https://x.com/romkagribok']) {
+    assert.ok(home.includes('href="' + url + '"'), url)
+  }
   const detail = await page(url)
   assert.match(detail, /A design tradeoff/)
   assert.match(detail, /teal architecture/)
@@ -162,4 +178,44 @@ export async function verifyPublishing(base, restart) {
   for (let number = 1; number <= 4; number++) {
     assert.ok(index.includes('href="/projects/work-' + number + '"'))
   }
+}
+
+export async function isolatedEditor(t) {
+  const url = new URL(process.env.DATABASE_URL)
+  assert.equal(url.hostname, '127.0.0.1', 'Use local PostgreSQL for this test')
+  const db = new pg.Client({ connectionString: url.href })
+  const database = 'test_' + randomBytes(10).toString('hex')
+  const dir = await mkdtemp(join(tmpdir(), 'portfolio-flow-'))
+  let created = false
+  let cms
+  t.after(async () => {
+    try {
+      await cms?.destroy()
+      await cms?.db.pool.end()
+      if (created) await db.query('DROP DATABASE ' + database)
+    } finally {
+      await db.end()
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+  await db.connect()
+  await db.query('CREATE DATABASE ' + database)
+  created = true
+  url.pathname = '/' + database
+  Object.assign(process.env, {
+    NODE_ENV: 'production',
+    DATABASE_URL: url.href,
+    PAYLOAD_SECRET: randomBytes(32).toString('hex'),
+    DIAGRAM_DIRECTORY: join(dir, 'diagrams'),
+    PREVIEW_ROOT: join(dir, 'preview'),
+    PUBLISHED_ROOT: join(dir, 'published'),
+    STATUS_DIRECTORY: join(dir, 'status'),
+  })
+  await mkdir(process.env.DIAGRAM_DIRECTORY)
+  execFileSync('npm', ['run', 'payload', '--', 'migrate'], { stdio: 'inherit' })
+  // Load the Payload configuration only after replacing the source connection.
+  const { getPayload } = await import('payload')
+  const { default: config } = await import('../src/payload.config.ts')
+  cms = await getPayload({ config })
+  return cms
 }

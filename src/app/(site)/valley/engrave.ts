@@ -142,6 +142,7 @@ export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
   }
   function firSymbol(k: number) {
     let b = '',
+      silhouette = '',
       gleam = '',
       detail = '',
       trunk = 'M-1.15 0L-.42 -98L.28 -100L1 0Z',
@@ -153,6 +154,10 @@ export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
         let x = side * w * scale * (0.7 + r() * 0.58),
           a = y + r() * 2.2,
           h = 2 + scale * 11
+        // At ridge scale the individual needles are subpixel. Keep the
+        // outline from the same branch tips, preserving the seeded drawing.
+        if (j % 2 === 1)
+          silhouette += 'M' + P(0, a - 4) + 'L' + P(x, a + h) + 'L' + P(0, a + h * .67) + 'Z'
         b +=
           'M' +
           P(0, a) +
@@ -191,7 +196,7 @@ export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
         }
       }
     }
-    return g(
+    return g(path(trunk + silhouette, 'currentColor', 'opacity=".86"'), 'id="fir' + k + '"') + g(
       path(trunk + b, 'currentColor') +
         line(detail, 0.68, 0.95, 'currentColor') +
         line(gleam, 0.76, 0.8, paper) +
@@ -202,7 +207,7 @@ export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
   for (let i = 0; i < 5; i++) defs += firSymbol(i)
   function tree(x: number, y: number, h: number, c = ink) {
     return (
-      '<use href="#spruce' +
+      (h < 40 ? '<use href="#fir' : '<use href="#spruce') +
       Math.floor(r() * 5) +
       '" color="' +
       c +
@@ -322,11 +327,12 @@ export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
     fog(254, 554, 472, 55, 0.79) + fog(989, 548, 516, 58, 0.82) + fog(530, 622, 650, 64, 0.8),
     'class="fog"',
   )
-  const a: Contour = (x) => 618 + 14 * Math.sin(x / 186 - 0.37) + 4 * Math.sin(x / 97),
+  const horizon: Contour = (x) => 618 + 14 * Math.sin(x / 186 - 0.37) + 4 * Math.sin(x / 97),
     b: Contour = (x) => 666 + 23 * Math.cos(x / 201 + 0.53) + 5 * Math.sin(x / 93),
     c: Contour = (x) => 722 + 25 * Math.sin(x / 200 - 1.72) + 9 * Math.cos(x / 113)
+  const meadowEdge = (fn: Contour, x: number) => fn(x) + 0.6 * Math.sin(x)
   function meadow(fn: Contour, col: string, id: string, depth: number, opa: number) {
-    let top = terrain((x) => fn(x) + 0.6 * Math.sin(x)),
+    let top = terrain((x) => meadowEdge(fn, x)),
       d = top + 'V1310H-6Z',
       contours = '',
       marks = '',
@@ -362,10 +368,11 @@ export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
     )
   }
   let field =
-    meadow(a, wash, 'h1', 100, 0.43) + meadow(b, gold, 'h2', 132, 0.54) + meadow(c, tone, 'h3', 142, 0.64)
+    meadow(horizon, wash, 'h1', 100, 0.43) + meadow(b, gold, 'h2', 132, 0.54) + meadow(c, tone, 'h3', 142, 0.64)
   function road() {
     let knots = [
-        [577, 629, 1],
+        // Both sides meet at a sampled vertex on the far meadow.
+        [575, meadowEdge(horizon, 575), 0],
         [642, 636, 4],
         [683, 649, 7],
         [639, 661, 10],
@@ -488,24 +495,22 @@ export function engrave(svg: SVGSVGElement, compact: boolean, home: boolean) {
   let bx = 1076 * sx,
     by = edge(1076) + 11
   front += cap(bx, by, 1.11, 7) + cap(bx - 19, by + 5, 0.7, -12) + cap(bx + 17, by + 3, 0.52, 12)
-  // Continue the same ground plane past the first viewport. The mask fades
-  // the engraved field into the paper under the footer copy.
+  // Continue the same ground plane past the first viewport. Fade to the paper
+  // behind the cottage without masking and repainting the entire meadow.
   const extension = home ? (compact ? 880 : 560) : 0
   svg.setAttribute('viewBox', `0 0 ${W} ${H + extension}`)
   svg.style.height = `${100 * (H + extension) / H}%`
   let foreground = front + pathToHouse
   if (home) {
-    defs += `<linearGradient id="field-fade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset=".60" stop-color="white"/><stop offset="1" stop-color="black"/>
-      </linearGradient>
-      <mask id="field-mask" maskUnits="userSpaceOnUse" x="-20" y="0" width="1240" height="1310">
-        <rect x="-20" width="1240" height="1310" fill="url(#field-fade)"/>
-      </mask>`
+    defs += `<linearGradient id="field-fade" gradientUnits="userSpaceOnUse" x1="0" y1="786" x2="0" y2="1310">
+      <stop stop-color="${paper}" stop-opacity="0"/><stop offset="1" stop-color="${paper}"/>
+      </linearGradient>`
     let grass = ''
     for (let i = 0; i < 2200; i++) {
       grass += 'M' + C(r() * 1200, 779 + r() * 520) + 'l' + P((10 + r() * 44) * sx, r() * 3 - 1.5)
     }
-    foreground = g(field + front + line(grass, .78, .27) + pathToHouse, 'mask="url(#field-mask)"')
+    foreground = field + front + line(grass, .78, .27) + pathToHouse
+    foreground += '<rect x="-20" y="786" width="1240" height="560" fill="url(#field-fade)"/>'
     foreground += g(cottage(), `transform="translate(${C(907,1126)}) scale(${compact ? .95 : 1.14})"`)
     field = ''
   }

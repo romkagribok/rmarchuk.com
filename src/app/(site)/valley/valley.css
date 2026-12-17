@@ -17,6 +17,17 @@
 }
 
 .valley .art .scene { left: -1.5%; width: 103%; height: 101.5%; opacity: .89; }
+/* Keep the figure proportional even when the engraving stretches. */
+.valley .traveler { display: none; }
+.valley .scene[data-size$="-home"] ~ .traveler {
+  display: block;
+  inset: var(--bend-y) auto auto var(--bend-x);
+  height: var(--traveler-height);
+  width: auto;
+  aspect-ratio: 108 / 156;
+  transform: translate(-50%, -93.6%);
+  background: url('/traveler.svg') center / contain no-repeat;
+}
 .valley .grain { mix-blend-mode: multiply; opacity: .116; }
 .valley .clouds {
   background: radial-gradient(ellipse 54% 12% at 52% 69%, #fff9e9e0, transparent),
@@ -134,9 +145,13 @@
   .valley[data-journey] .art {
     height: var(--hero);
     background: var(--paper);
-    transform-origin: 16.5% 79%;
+    transform-origin: var(--forest-x) var(--forest-y);
     will-change: transform;
     animation: through-valley var(--crossing);
+  }
+  .valley[data-journey] :is(.smoke, .fog),
+  body:has(.valley[data-journey]) :is(.fox-visitor, .fox-wings, .fox-ear, .journal-flame, .journal-light) {
+    animation-play-state: paused;
   }
   .valley[data-journey] .grain { display: none; }
   .valley[data-journey] .meadow { pointer-events: none; }
@@ -164,20 +179,17 @@
     animation: enter-wood var(--crossing);
   }
   .departure canvas { display: block; width: 100%; height: 100%; }
-  .departure:empty::before {
+  .valley[data-journey="out"] .departure:empty::before {
     content: ''; position: absolute; inset: 0;
     background: var(--oak-still) center / 100% 100% no-repeat;
   }
   body:has([data-journey="in"]) .clearing { animation: enter-wood 1450ms linear both; }
   body:has([data-journey="out"]) :is(.home,header) { animation: return-type 1450ms both; }
 }
-@media (max-aspect-ratio: 23/25) {
-  .valley[data-journey] .art { transform-origin: 18% 85%; }
-}
 @keyframes through-valley {
   0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.55,0,.83,.52); }
-  43% { transform: translate(32%, -29%) scale(3.5); opacity: 1; }
-  62%, 100% { transform: translate(34%, -30%) scale(8); opacity: 0; }
+  43% { transform: translate(27%, -29%) scale(3.5); opacity: 1; }
+  62%, 100% { transform: translate(28%, -30%) scale(8); opacity: 0; }
 }
 @keyframes shade {
   0%, 24%, 100% { opacity: 0; }
@@ -221,7 +233,6 @@
 @media (prefers-reduced-motion: no-preference) and (pointer: coarse),
        (prefers-reduced-motion: no-preference) and (max-width: 760px) {
   .valley[data-journey] { height: 100%; }
-  .valley[data-journey] .smoke { animation-play-state: paused; }
   .valley[data-journey] .art { animation-name: through-meadow; }
   /* The engraved path continues below the capped hero on tall screens. */
   .valley[data-journey] .art::before {
@@ -237,8 +248,8 @@
 }
 @keyframes through-meadow {
   0% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.55,0,.83,.52); }
-  42% { transform: translate(18%, -15%) scale(2.25); opacity: 1; }
-  60%, 100% { transform: translate(24%, -20%) scale(2.65); opacity: 0; }
+  42% { transform: translate(13%, -15%) scale(2.25); opacity: 1; }
+  60%, 100% { transform: translate(18%, -20%) scale(2.65); opacity: 0; }
 }
 @keyframes clearing-fade {
   0%, 40% { opacity: 0; }
@@ -248,4 +259,220 @@
   0%, 28% { opacity: 0; transform: none; }
   48% { opacity: 1; transform: scale(1.04); }
   85%, 100% { opacity: 0; transform: scale(2.2); }
+}
+
+/* Fly toward the visible peak first. White covers the change in drawings
+   from 55 to 65 percent, leaving the new page stationary behind the mist. */
+@media (prefers-reduced-motion: no-preference) {
+  .valley[data-journey="descent"] { --direction: reverse; background: var(--paper); }
+  .valley[data-journey="descent"] .departure {
+    position: absolute;
+    inset: 0;
+    display: block;
+    z-index: 1;
+    background: white;
+    animation: leave-summit 1450ms linear both;
+  }
+  .valley[data-journey="descent"] .departure > .experience {
+    transform-origin: center top;
+    animation: recede 1450ms linear both;
+  }
+  body:has([data-journey="descent"]) :is(.home,header) {
+    z-index: 6;
+    animation: return-type 800ms 650ms both;
+  }
+  .valley:is([data-journey="ascent"], [data-journey="descent"]) .art {
+    transform-origin: var(--peak-x) var(--peak-y);
+  }
+  .valley[data-journey="ascent"] .art { animation-name: climb; }
+  .valley[data-journey="descent"] .art {
+    animation: pull-back 1450ms linear both;
+  }
+  .valley:is([data-journey="ascent"], [data-journey="descent"]) .threshold {
+    background: white;
+    z-index: 2;
+    animation-name: whiteout;
+  }
+  .valley:is([data-journey="ascent"], [data-journey="descent"]) .threshold::before,
+  .valley:is([data-journey="ascent"], [data-journey="descent"]) .threshold::after { content: none; }
+  .valley[data-journey="ascent"]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    animation: change-scene var(--crossing);
+  }
+  .valley:is([data-journey="ascent"], [data-journey="descent"])::after {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: -15%;
+    background: radial-gradient(ellipse 55% 40% at 18% 62%, white 10%, transparent 100%),
+                radial-gradient(ellipse 38% 54% at 86% 38%, white 8%, transparent 100%),
+                radial-gradient(ellipse 60% 34% at 55% 95%, white 12%, transparent 100%);
+    animation: pass-clouds var(--crossing);
+  }
+}
+/* The return only moves a single, unfiltered layer. Start zooming while
+   the clouds are opaque and ease into the valley at its native scale. */
+@keyframes pull-back {
+  0%, 38% {
+    transform: translate(-8%, 12%) scale(2.6);
+    animation-timing-function: cubic-bezier(.28,.05,.22,1);
+  }
+  100% { transform: none; }
+}
+@keyframes leave-summit {
+  0%, 35% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+@keyframes recede {
+  0% { scale: 1; }
+  35%, 100% { scale: .94; }
+}
+@keyframes climb {
+  0% { transform: none; animation-timing-function: cubic-bezier(.45,0,.74,.58); }
+  35% { transform: translate(-14%, 11%) scale(4); filter: blur(0); }
+  55%, 100% { transform: translate(-43%, 18%) scale(6); filter: blur(2px); }
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+@keyframes change-scene {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+@keyframes whiteout {
+  0%, 34%, 100% { opacity: 0; }
+  55%, 65% { opacity: 1; }
+}
+@keyframes pass-clouds {
+  0%, 23% { opacity: 0; transform: scale(.85); }
+  49%, 68% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: coarse),
+       (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  .valley[data-journey="ascent"] .art { animation-name: climb-phone; }
+}
+@keyframes climb-phone {
+  0% { transform: none; animation-timing-function: ease-in; }
+  35% { transform: translate(-8%, 5%) scale(2.6); filter: blur(0); }
+  55%, 100% { transform: translate(-26%, 10%) scale(3.5); filter: blur(1px); }
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* The traveler sits near the bottom of the valley. The engraved path extends
+   below the fold, so keep that part visible while the backpack moves up. */
+@media (prefers-reduced-motion: no-preference) {
+  .valley[data-journey="journal"] {
+    --crossing: 1100ms linear both;
+    --approach: 3.5;
+    --close-up: 5;
+  }
+  .valley[data-journey="journal"] .art {
+    transform-origin: var(--pack-x) var(--pack-y);
+    animation-name: reach-pack;
+  }
+  .valley[data-journey="journal"] .threshold {
+    background: radial-gradient(ellipse at 50% 53%, #a45a32, #532e20 58%, #2f1a14);
+    animation-name: leather-shadow;
+  }
+  .valley[data-journey="journal"] .threshold::before,
+  .valley[data-journey="journal"] .threshold::after { content: none; }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .valley[data-journey="journal"] { --approach: 2.2; --close-up: 3; }
+}
+@keyframes reach-pack {
+  0% { transform: none; animation-timing-function: cubic-bezier(.5,0,.8,.55); }
+  42% {
+    transform: translate(calc(50vw - var(--pack-x)), calc(53svh - var(--pack-y))) scale(var(--approach));
+    filter: blur(0);
+  }
+  58%, 100% {
+    transform: translate(calc(50vw - var(--pack-x)), calc(53svh - var(--pack-y))) scale(var(--close-up));
+    filter: blur(2px);
+  }
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+@keyframes leather-shadow {
+  0%, 36%, 100% { opacity: 0; }
+  54%, 62% { opacity: 1; }
+}
+
+/* The moving engraving keeps one fixed origin. Animating the origin itself
+   can force the browser to paint the entire SVG again at each scale. */
+@media (prefers-reduced-motion: no-preference) {
+  .valley:is([data-journey="menu"], [data-journey="journal-return"]) {
+    height: 100%;
+    background: var(--paper);
+  }
+  .valley[data-journey="menu"]:has(.art[data-to]) {
+    animation: reveal-section 1800ms both;
+  }
+  .valley:is([data-journey="menu"], [data-journey="journal-return"]) .threshold { display: none; }
+  .valley:is([data-journey="menu"], [data-journey="journal-return"]) .departure {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--paper);
+    animation: leave-section 380ms both;
+  }
+  .valley:is([data-journey="menu"], [data-journey="journal-return"]) .art {
+    --zoom: 3.5;
+    transform-origin: 0 0;
+    animation: none;
+  }
+  .valley[data-journey="menu"] .art[data-to] { animation: cross-valley 1800ms linear both; }
+  .valley[data-journey="journal-return"] .art[data-from] {
+    transform-origin: var(--pack-x) var(--pack-y);
+    animation: leave-pack 1100ms cubic-bezier(.27,.05,.25,1) both;
+  }
+  body:has([data-journey="journal-return"]) :is(.home, header) {
+    z-index: 6;
+    animation: return-type 1100ms both;
+  }
+  .art[data-from="projects"] { --from-x: var(--forest-x); --from-y: var(--forest-y); }
+  .art[data-from="experience"] { --from-x: var(--peak-x); --from-y: var(--peak-y); }
+  .art[data-from="journal"] { --from-x: var(--pack-x); --from-y: var(--pack-y); }
+  .art[data-to="projects"] { --to-x: var(--forest-x); --to-y: var(--forest-y); }
+  .art[data-to="experience"] { --to-x: var(--peak-x); --to-y: var(--peak-y); }
+  .art[data-to="journal"] { --to-x: var(--pack-x); --to-y: var(--pack-y); }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .valley:is([data-journey="menu"], [data-journey="journal-return"]) .art { --zoom: 2.25; }
+}
+@keyframes leave-section {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes reveal-section {
+  0%, 78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes leave-pack {
+  from { transform: translate(calc(50vw - var(--pack-x)), calc(53svh - var(--pack-y))) scale(var(--zoom)); }
+  to { transform: none; }
+}
+@keyframes cross-valley {
+  /* Center the landmark, limiting the pan at the peak to keep the right
+     edge outside the viewport. Hold the whole landscape for 252ms. */
+  0% {
+    transform: translate(
+      calc(max(-6%, 50% - var(--from-x)) + (1 - var(--zoom)) * var(--from-x)),
+      calc(50svh - var(--zoom) * var(--from-y))
+    ) scale(var(--zoom));
+    animation-timing-function: ease-out;
+  }
+  43%, 57% { transform: none; }
+  57% { animation-timing-function: ease-in; }
+  100% {
+    transform: translate(
+      calc(max(-6%, 50% - var(--to-x)) + (1 - var(--zoom)) * var(--to-x)),
+      calc(50svh - var(--zoom) * var(--to-y))
+    ) scale(var(--zoom));
+  }
 }

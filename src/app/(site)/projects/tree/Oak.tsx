@@ -21,8 +21,11 @@ export default function Oak() {
       dispose = undefined
     }
     surface.addEventListener('webglcontextlost', loseContext)
-    import('./scene')
-      .then(({ mountTree }) => {
+    // Download during the valley crossing, but keep the still oak in place
+    // until the zoom ends. Building the WebGL scene can stall the first pan.
+    const crossing = document.querySelector('.valley[data-journey="menu"] .art')?.getAnimations()[0]
+    Promise.all([import('./scene'), crossing?.finished.catch(() => undefined)])
+      .then(([{ mountTree }]) => {
         if (cancelled) return
         dispose = mountTree(surface, context)
       })
@@ -49,9 +52,6 @@ export default function Oak() {
         aria-valuenow={0}
         aria-valuetext="0 degrees"
       />
-      <button className="reset-view" hidden>
-        Reset view
-      </button>
     </>
   )
 }
